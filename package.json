@@ -1,0 +1,20 @@
+{
+  "name": "zaga",
+  "private": true,
+  "description": "Télémétrie de fusée à eau : ESP32 + serveur Node + interface React",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "npm start -w server",
+    "sim": "npm run sim -w server",
+    "test": "npm test -w server",
+    "cad": "node cad/components/build.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

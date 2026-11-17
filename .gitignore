@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.pio/
+.vscode/
+data/launches/*.csv
+server/config.json
+.DS_Store
+*.tsbuildinfo

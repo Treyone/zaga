@@ -1,0 +1,170 @@
+solid switch-ss12d00
+facet normal 0.000 0.000 -1.000
+ outer loop
+  vertex 0.000 0.000 0.000
+  vertex 0.000 3.600 0.000
+  vertex 8.500 3.600 0.000
+ endloop
+endfacet
+facet normal 0.000 0.000 -1.000
+ outer loop
+  vertex 0.000 0.000 0.000
+  vertex 8.500 3.600 0.000
+  vertex 8.500 0.000 0.000
+ endloop
+endfacet
+facet normal 0.000 0.000 1.000
+ outer loop
+  vertex 0.000 0.000 3.500
+  vertex 8.500 0.000 3.500
+  vertex 8.500 3.600 3.500
+ endloop
+endfacet
+facet normal 0.000 0.000 1.000
+ outer loop
+  vertex 0.000 0.000 3.500
+  vertex 8.500 3.600 3.500
+  vertex 0.000 3.600 3.500
+ endloop
+endfacet
+facet normal 0.000 -1.000 0.000
+ outer loop
+  vertex 0.000 0.000 0.000
+  vertex 8.500 0.000 0.000
+  vertex 8.500 0.000 3.500
+ endloop
+endfacet
+facet normal 0.000 -1.000 0.000
+ outer loop
+  vertex 0.000 0.000 0.000
+  vertex 8.500 0.000 3.500
+  vertex 0.000 0.000 3.500
+ endloop
+endfacet
+facet normal 0.000 1.000 0.000
+ outer loop
+  vertex 8.500 3.600 0.000
+  vertex 0.000 3.600 0.000
+  vertex 0.000 3.600 3.500
+ endloop
+endfacet
+facet normal 0.000 1.000 0.000
+ outer loop
+  vertex 8.500 3.600 0.000
+  vertex 0.000 3.600 3.500
+  vertex 8.500 3.600 3.500
+ endloop
+endfacet
+facet normal 1.000 0.000 0.000
+ outer loop
+  vertex 8.500 0.000 0.000
+  vertex 8.500 3.600 0.000
+  vertex 8.500 3.600 3.500
+ endloop
+endfacet
+facet normal 1.000 0.000 0.000
+ outer loop
+  vertex 8.500 0.000 0.000
+  vertex 8.500 3.600 3.500
+  vertex 8.500 0.000 3.500
+ endloop
+endfacet
+facet normal -1.000 0.000 0.000
+ outer loop
+  vertex 0.000 3.600 0.000
+  vertex 0.000 0.000 0.000
+  vertex 0.000 0.000 3.500
+ endloop
+endfacet
+facet normal -1.000 0.000 0.000
+ outer loop
+  vertex 0.000 3.600 0.000
+  vertex 0.000 0.000 3.500
+  vertex 0.000 3.600 3.500
+ endloop
+endfacet
+facet normal 0.000 0.000 -1.000
+ outer loop
+  vertex 3.250 1.050 3.500
+  vertex 3.250 2.550 3.500
+  vertex 5.250 2.550 3.500
+ endloop
+endfacet
+facet normal 0.000 0.000 -1.000
+ outer loop
+  vertex 3.250 1.050 3.500
+  vertex 5.250 2.550 3.500
+  vertex 5.250 1.050 3.500
+ endloop
+endfacet
+facet normal 0.000 0.000 1.000
+ outer loop
+  vertex 3.250 1.050 7.500
+  vertex 5.250 1.050 7.500
+  vertex 5.250 2.550 7.500
+ endloop
+endfacet
+facet normal 0.000 0.000 1.000
+ outer loop
+  vertex 3.250 1.050 7.500
+  vertex 5.250 2.550 7.500
+  vertex 3.250 2.550 7.500
+ endloop
+endfacet
+facet normal 0.000 -1.000 0.000
+ outer loop
+  vertex 3.250 1.050 3.500
+  vertex 5.250 1.050 3.500
+  vertex 5.250 1.050 7.500
+ endloop
+endfacet
+facet normal 0.000 -1.000 0.000
+ outer loop
+  vertex 3.250 1.050 3.500
+  vertex 5.250 1.050 7.500
+  vertex 3.250 1.050 7.500
+ endloop
+endfacet
+facet normal 0.000 1.000 0.000
+ outer loop
+  vertex 5.250 2.550 3.500
+  vertex 3.250 2.550 3.500
+  vertex 3.250 2.550 7.500
+ endloop
+endfacet
+facet normal 0.000 1.000 0.000
+ outer loop
+  vertex 5.250 2.550 3.500
+  vertex 3.250 2.550 7.500
+  vertex 5.250 2.550 7.500
+ endloop
+endfacet
+facet normal 1.000 0.000 0.000
+ outer loop
+  vertex 5.250 1.050 3.500
+  vertex 5.250 2.550 3.500
+  vertex 5.250 2.550 7.500
+ endloop
+endfacet
+facet normal 1.000 0.000 0.000
+ outer loop
+  vertex 5.250 1.050 3.500
+  vertex 5.250 2.550 7.500
+  vertex 5.250 1.050 7.500
+ endloop
+endfacet
+facet normal -1.000 0.000 0.000
+ outer loop
+  vertex 3.250 2.550 3.500
+  vertex 3.250 1.050 3.500
+  vertex 3.250 1.050 7.500
+ endloop
+endfacet
+facet normal -1.000 0.000 0.000
+ outer loop
+  vertex 3.250 2.550 3.500
+  vertex 3.250 1.050 7.500
+  vertex 3.250 2.550 7.500
+ endloop
+endfacet
+endsolid switch-ss12d00
