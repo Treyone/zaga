@@ -6,3 +6,9 @@ data/launches/*.csv
 server/config.json
 .DS_Store
 *.tsbuildinfo
+
+# Yarn 4 : seule la release (et les plugins) sont versionnés
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+.pnp.*

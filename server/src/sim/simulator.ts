@@ -1,8 +1,8 @@
 // Faux ESP32 : point de terminaison WebSocket qui imite le firmware
 // (tampon, numéros de séquence, accusés, renvoi), avec un vol simulé.
 //
-//   npm run sim                  -> ws://localhost:8081
-//   npm run sim -- --drop        -> perd des messages et coupe la connexion de temps en temps
+//   yarn sim                     -> ws://localhost:8081
+//   yarn sim --drop              -> perd des messages et coupe la connexion de temps en temps
 import { WebSocket, WebSocketServer } from 'ws';
 import { FlightModel } from './flight.js';
 

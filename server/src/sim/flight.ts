@@ -122,7 +122,7 @@ export class FlightModel {
     const st = Math.sin(this.theta);
     const ct = Math.cos(this.theta);
     const n = (amp: number) => (o.noise ? (Math.random() - 0.5) * 2 * amp : 0);
-    const clip = (g: number) => Math.max(-16, Math.min(16, g));
+    const clip = (g: number) => Math.max(-30, Math.min(30, g)); // ICM-20649 : ±30 g
     return {
       pressurePa: GROUND_PA * Math.pow(1 - this.z / 44330, 5.255) + n(3),
       tempC: 18 + n(0.05),

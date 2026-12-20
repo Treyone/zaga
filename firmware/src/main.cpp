@@ -24,14 +24,14 @@ void setup() {
   Serial.begin(115200);
   pinMode(LED_PIN, OUTPUT);
   delay(200);
-  Serial.printf("\nFusée — firmware %s\n", FW_VERSION);
+  Serial.printf("\nZAGA — firmware %s\n", FW_VERSION);
 
   if (!buffer.begin(BUFFER_CAPACITY)) {
     Serial.println("ERREUR: pas assez de RAM pour le tampon");
   }
 
   SensorStatus st = sensorsBegin();
-  Serial.printf("BMP280: %s, MPU6050: %s\n", st.baro ? "OK" : "ABSENT", st.imu ? "OK" : "ABSENT");
+  Serial.printf("BMP280: %s, ICM-20649: %s\n", st.baro ? "OK" : "ABSENT", st.imu ? "OK" : "ABSENT");
 
   uint32_t bootId = esp_random() & 0x7fffffff;
   netBegin(&buffer, &runtimeConfig, bootId);

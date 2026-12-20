@@ -1,7 +1,7 @@
 import type { RawSample, RocketAxis } from './types.js';
 
-// Accéléromètre MPU6050 réglé sur ±16 g : au-delà, la valeur est écrêtée
-export const ACCEL_SATURATION_G = 15.9;
+// Accéléromètre ICM-20649 réglé sur ±30 g : au-delà, la valeur est écrêtée
+export const ACCEL_SATURATION_G = 29.9;
 
 // Formule barométrique internationale
 export function pressureToAltitude(pressurePa: number, groundPa: number): number {

@@ -121,7 +121,7 @@ export function FlightCharts({ samples }: { samples: Sample[] }) {
   }, [samples]);
 
   if (samples.length === 0) {
-    return <p className="muted">Aucune mesure pour l'instant. Connecte le PC au WiFi « fusee-axel ».</p>;
+    return <p className="muted">Aucune mesure pour l'instant. Connecte le PC au WiFi « ZAGA ».</p>;
   }
 
   return (
@@ -131,12 +131,12 @@ export function FlightCharts({ samples }: { samples: Sample[] }) {
         <Stat label="Vitesse verticale max" value={stats.vmax} unit="m/s" />
         <Stat label="Accélération max" value={stats.amax} unit="g" />
         {stats.saturated && (
-          <p className="warn small">L'accéléromètre a saturé (±16 g) : l'accélération réelle était plus forte.</p>
+          <p className="warn small">L'accéléromètre a saturé (±30 g) : l'accélération réelle était plus forte.</p>
         )}
       </div>
       <div className="charts">
         <Chart data={data} dataKey="altitude" color={c['--series-1']} unit="m" title="Altitude" />
-        <Chart data={data} dataKey="accel" color={c['--series-2']} unit="g" title="Accélération" reference={16} />
+        <Chart data={data} dataKey="accel" color={c['--series-2']} unit="g" title="Accélération" reference={30} />
         <Chart data={data} dataKey="vspeed" color={c['--series-3']} unit="m/s" title="Vitesse verticale" />
       </div>
     </>

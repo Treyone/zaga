@@ -27,7 +27,7 @@ export type RocketAxis = 'x' | '-x' | 'y' | '-y' | 'z' | '-z';
 export interface AppConfig {
   sendIntervalMs: number;
   sampleHz: number;
-  // Axe du MPU6050 aligné avec l'axe de la fusée (pointe vers le nez)
+  // Axe de l'ICM-20649 aligné avec l'axe de la fusée (pointe vers le nez)
   rocketAxis: RocketAxis;
 }
 

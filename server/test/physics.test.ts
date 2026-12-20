@@ -51,7 +51,22 @@ describe('estimateTrajectory', () => {
     const trueX = truth[apogeeIdx].x;
     expect(atApogee.distanceM).toBeGreaterThan(trueX * 0.7);
     expect(atApogee.distanceM).toBeLessThan(trueX * 1.3);
+    // ≈ 21 g au décollage : sous la limite de ±30 g de l'ICM-20649
+    expect(traj.saturatedCount).toBe(0);
+  });
+
+  it('reste juste quand l’accéléromètre sature (≈ 41 g)', () => {
+    const { samples, truth } = simulate({ noise: false, launchAngleDeg: 20, thrustMs2: 400, thrustTimeS: 0.12 });
+    const traj = estimateTrajectory(samples, 'z')!;
     expect(traj.saturatedCount).toBeGreaterThan(0);
+
+    const trueApogee = Math.max(...truth.map((p) => p.z));
+    const apogeeIdx = truth.findIndex((p) => p.z === trueApogee);
+    expect(traj.apogeeM).toBeGreaterThan(trueApogee * 0.9);
+    expect(traj.apogeeM).toBeLessThan(trueApogee * 1.1);
+    const atApogee = traj.points.reduce((a, b) => (b.altitudeM > a.altitudeM ? b : a));
+    expect(atApogee.distanceM).toBeGreaterThan(truth[apogeeIdx].x * 0.7);
+    expect(atApogee.distanceM).toBeLessThan(truth[apogeeIdx].x * 1.3);
   });
 
   it('fonctionne avec le bruit des capteurs', () => {

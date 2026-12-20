@@ -1,7 +1,7 @@
 #pragma once
 
 // --- WiFi (point d'accès créé par la fusée) ---
-#define WIFI_SSID "fusee-axel"
+#define WIFI_SSID "ZAGA"
 #define WIFI_PASSWORD "fusee1234"  // 8 caractères minimum
 #define WIFI_CHANNEL 6
 
@@ -22,11 +22,14 @@
 // Sans accusé pendant ce délai, on renvoie depuis la dernière mesure confirmée
 #define ACK_TIMEOUT_MS 1000
 
-// --- Capteurs (bus I2C) ---
-#define I2C_SDA 21
-#define I2C_SCL 22
+// --- Capteurs (bus I2C) : broches I2C par défaut de l'ESP32-S3 ---
+// (éviter IO35 à IO37, réservées à la PSRAM octale du module N16R8)
+#define I2C_SDA 8
+#define I2C_SCL 9
 #define I2C_FREQ 400000
 
-#define LED_PIN 2
+// LED RGB de la carte (GPIO48) : digitalWrite l'allume en blanc.
+// Si elle reste éteinte, ponter les pastilles « RGB » au dos de la carte.
+#define LED_PIN RGB_BUILTIN
 
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.3.0"

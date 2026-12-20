@@ -1,0 +1,13 @@
+{
+  "name": "@zaga/cad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node components/build.mjs && node nosecone/build.mjs",
+    "components": "node components/build.mjs",
+    "nosecone": "node nosecone/build.mjs"
+  },
+  "dependencies": {
+    "manifold-3d": "3.5.4"
+  }
+}

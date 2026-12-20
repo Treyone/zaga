@@ -1,20 +1,24 @@
 {
   "name": "zaga",
   "private": true,
-  "description": "Télémétrie de fusée à eau : ESP32 + serveur Node + interface React",
+  "description": "ZAGA — télémétrie de fusée à eau : ESP32 + serveur Node + interface React",
   "workspaces": [
     "server",
-    "web"
+    "web",
+    "cad"
   ],
   "scripts": {
-    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
-    "build": "npm run build -w web && npm run build -w server",
-    "start": "npm start -w server",
-    "sim": "npm run sim -w server",
-    "test": "npm test -w server",
-    "cad": "node cad/components/build.mjs"
+    "dev": "concurrently -n server,web -c blue,magenta \"yarn workspace @zaga/server dev\" \"yarn workspace @zaga/web dev\"",
+    "build": "yarn workspace @zaga/web build && yarn workspace @zaga/server build",
+    "start": "yarn workspace @zaga/server start",
+    "sim": "yarn workspace @zaga/server sim",
+    "test": "yarn workspace @zaga/server test",
+    "cad": "yarn workspace @zaga/cad build",
+    "check:deps": "yarn constraints && yarn dedupe --check"
   },
   "devDependencies": {
+    "@yarnpkg/types": "^4.0.1",
     "concurrently": "^9.2.5"
-  }
+  },
+  "packageManager": "yarn@4.18.1"
 }

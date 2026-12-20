@@ -11,7 +11,9 @@ export function App() {
   return (
     <div className="page">
       <header className="header">
-        <h1>Fusée à eau</h1>
+        <h1>
+          ZAGA <span className="subtitle">fusée à eau</span>
+        </h1>
         <StatusBar live={live} />
       </header>
 

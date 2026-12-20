@@ -1,13 +1,13 @@
 #include "sensors.h"
 
 #include <Adafruit_BMP280.h>
-#include <Adafruit_MPU6050.h>
+#include <Adafruit_ICM20649.h>
 #include <Wire.h>
 
 #include "config.h"
 
 static Adafruit_BMP280 bmp;
-static Adafruit_MPU6050 mpu;
+static Adafruit_ICM20649 imu;  // accéléromètre ±30 g + gyroscope
 static SensorStatus status = {false, false};
 
 static constexpr float G = 9.80665f;
@@ -30,11 +30,15 @@ SensorStatus sensorsBegin() {
                     Adafruit_BMP280::STANDBY_MS_1);
   }
 
-  status.imu = mpu.begin(0x68) || mpu.begin(0x69);
+  // Adafruit 4464 : 0x68 par défaut, 0x69 si la pastille AD0 est pontée
+  status.imu = imu.begin_I2C(0x68) || imu.begin_I2C(0x69);
   if (status.imu) {
-    mpu.setAccelerometerRange(MPU6050_RANGE_16_G);
-    mpu.setGyroRange(MPU6050_RANGE_2000_DEG);
-    mpu.setFilterBandwidth(MPU6050_BAND_44_HZ);
+    imu.setAccelRange(ICM20649_ACCEL_RANGE_30_G);
+    // ±2000 °/s : tient dans le champ int16 en dixièmes de °/s (le ±4000 °/s serait écrêté)
+    imu.setGyroRange(ICM20649_GYRO_RANGE_2000_DPS);
+    // ~220 Hz (1125/(1+4) et 1100/(1+4)) : plus de 4 fois la fréquence d'échantillonnage max (50 Hz)
+    imu.setAccelRateDivisor(4);
+    imu.setGyroRateDivisor(4);
   }
   return status;
 }
@@ -55,7 +59,7 @@ bool sensorsRead(Sample& s) {
 
   if (status.imu) {
     sensors_event_t a, g, t;
-    mpu.getEvent(&a, &g, &t);
+    imu.getEvent(&a, &g, &t);
     const float acc[3] = {a.acceleration.x, a.acceleration.y, a.acceleration.z};
     const float gyr[3] = {g.gyro.x, g.gyro.y, g.gyro.z};
     for (int i = 0; i < 3; i++) {

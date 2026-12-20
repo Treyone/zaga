@@ -58,6 +58,15 @@ body {
 h1 {
   margin: 0;
   font-size: 1.6rem;
+  letter-spacing: 0.12em;
+}
+
+h1 .subtitle {
+  margin-left: 0.4em;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--muted);
 }
 
 h2 {

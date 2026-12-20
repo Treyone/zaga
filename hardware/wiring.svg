@@ -1,98 +1,149 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Helvetica, Arial, sans-serif" font-size="13">
-  <rect width="900" height="560" fill="#ffffff"/>
-  <text x="450" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#1b1f24">Fusée à eau — câblage</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 750" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="960" height="750" fill="#ffffff"/>
+  <text x="480" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#1b1f24">ZAGA — câblage</text>
+
+  <!-- ESP32-S3 DevKitC-1 (N16R8), vue de dessus, antenne en haut, USB-C en bas -->
+  <text x="510" y="60" text-anchor="middle" font-weight="bold" font-size="15" fill="#1b1f24">ESP32-S3 DevKitC-1 (N16R8)</text>
+  <rect x="420" y="70" width="180" height="505" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <rect x="465" y="78" width="90" height="100" rx="3" fill="#cfd8dc" stroke="#78909c"/>
+  <rect x="465" y="78" width="90" height="22" fill="#b0bec5" stroke="#78909c"/>
+  <text x="510" y="93" text-anchor="middle" font-size="10" fill="#37474f">antenne</text>
+  <text x="510" y="135" text-anchor="middle" font-size="12" fill="#37474f">ESP32-S3</text>
+  <text x="510" y="151" text-anchor="middle" font-size="12" fill="#37474f">N16R8</text>
+  <circle cx="510" cy="440" r="7" fill="#fff" stroke="#555"/><text x="510" y="460" text-anchor="middle" font-size="10" fill="#5f6b7a">LED RGB</text>
+  <rect x="450" y="545" width="48" height="24" rx="3" fill="#f4f4f4" stroke="#999"/><text x="474" y="561" text-anchor="middle" font-size="10" fill="#5f6b7a">USB</text>
+  <rect x="522" y="545" width="48" height="24" rx="3" fill="#cfd8dc" stroke="#555"/><text x="546" y="561" text-anchor="middle" font-size="10" fill="#1b1f24">COM</text>
+  <text x="546" y="590" text-anchor="middle" font-size="11" fill="#1565c0">programmation</text>
+  <g font-size="11" text-anchor="start">
+    <circle cx="420" cy="150" r="5" fill="#c62828"/><text x="432" y="154" fill="#1b1f24" font-weight="bold">3V3</text>
+    <circle cx="420" cy="167" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="171" fill="#1b1f24">3V3</text>
+    <circle cx="420" cy="184" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="188" fill="#1b1f24">RST</text>
+    <circle cx="420" cy="201" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="205" fill="#1b1f24">IO4</text>
+    <circle cx="420" cy="218" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="222" fill="#1b1f24">IO5</text>
+    <circle cx="420" cy="235" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="239" fill="#1b1f24">IO6</text>
+    <circle cx="420" cy="252" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="256" fill="#1b1f24">IO7</text>
+    <circle cx="420" cy="269" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="273" fill="#1b1f24">IO15</text>
+    <circle cx="420" cy="286" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="290" fill="#1b1f24">IO16</text>
+    <circle cx="420" cy="303" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="307" fill="#1b1f24">IO17</text>
+    <circle cx="420" cy="320" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="324" fill="#1b1f24">IO18</text>
+    <circle cx="420" cy="337" r="5" fill="#2e7d32"/><text x="432" y="341" fill="#1b1f24" font-weight="bold">IO8</text>
+    <circle cx="420" cy="354" r="4" fill="#fff" stroke="#ef6c00" stroke-width="2"/><text x="432" y="358" fill="#1b1f24">IO3</text>
+    <circle cx="420" cy="371" r="4" fill="#fff" stroke="#ef6c00" stroke-width="2"/><text x="432" y="375" fill="#1b1f24">IO46</text>
+    <circle cx="420" cy="388" r="5" fill="#f9a825"/><text x="432" y="392" fill="#1b1f24" font-weight="bold">IO9</text>
+    <circle cx="420" cy="405" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="409" fill="#1b1f24">IO10</text>
+    <circle cx="420" cy="422" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="426" fill="#1b1f24">IO11</text>
+    <circle cx="420" cy="439" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="443" fill="#1b1f24">IO12</text>
+    <circle cx="420" cy="456" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="460" fill="#1b1f24">IO13</text>
+    <circle cx="420" cy="473" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="432" y="477" fill="#1b1f24">IO14</text>
+    <circle cx="420" cy="490" r="5" fill="#ef6c00"/><text x="432" y="494" fill="#1b1f24" font-weight="bold">5Vin</text>
+    <circle cx="420" cy="507" r="5" fill="#212121"/><text x="432" y="511" fill="#1b1f24" font-weight="bold">GND</text>
+  </g>
+  <g font-size="11" text-anchor="end">
+    <circle cx="600" cy="150" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="154" fill="#1b1f24">GND</text>
+    <circle cx="600" cy="167" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="171" fill="#1b1f24">TX</text>
+    <circle cx="600" cy="184" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="188" fill="#1b1f24">RX</text>
+    <circle cx="600" cy="201" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="205" fill="#1b1f24">IO1</text>
+    <circle cx="600" cy="218" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="222" fill="#1b1f24">IO2</text>
+    <circle cx="600" cy="235" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="239" fill="#1b1f24">IO42</text>
+    <circle cx="600" cy="252" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="256" fill="#1b1f24">IO41</text>
+    <circle cx="600" cy="269" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="273" fill="#1b1f24">IO40</text>
+    <circle cx="600" cy="286" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="290" fill="#1b1f24">IO39</text>
+    <circle cx="600" cy="303" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="307" fill="#1b1f24">IO38</text>
+    <circle cx="600" cy="320" r="4" fill="#bdbdbd" stroke="#9e9e9e"/><text x="588" y="324" fill="#9e9e9e">IO37</text>
+    <circle cx="600" cy="337" r="4" fill="#bdbdbd" stroke="#9e9e9e"/><text x="588" y="341" fill="#9e9e9e">IO36</text>
+    <circle cx="600" cy="354" r="4" fill="#bdbdbd" stroke="#9e9e9e"/><text x="588" y="358" fill="#9e9e9e">IO35</text>
+    <circle cx="600" cy="371" r="4" fill="#fff" stroke="#ef6c00" stroke-width="2"/><text x="588" y="375" fill="#1b1f24">IO0</text>
+    <circle cx="600" cy="388" r="4" fill="#fff" stroke="#ef6c00" stroke-width="2"/><text x="588" y="392" fill="#1b1f24">IO45</text>
+    <circle cx="600" cy="405" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="409" fill="#1b1f24">IO48</text>
+    <circle cx="600" cy="422" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="426" fill="#1b1f24">IO47</text>
+    <circle cx="600" cy="439" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="443" fill="#1b1f24">IO21</text>
+    <circle cx="600" cy="456" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="460" fill="#1b1f24">IO20</text>
+    <circle cx="600" cy="473" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="477" fill="#1b1f24">IO19</text>
+    <circle cx="600" cy="490" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="588" y="494" fill="#1b1f24">GND</text>
+    <circle cx="600" cy="507" r="5" fill="#212121"/><text x="588" y="511" fill="#1b1f24" font-weight="bold">GND</text>
+  </g>
+  <g font-size="10" fill="#5f6b7a">
+    <text x="612" y="170">TX/RX : série du port COM</text>
+    <text x="612" y="340">IO35–37 : PSRAM, ne pas utiliser</text>
+    <text x="612" y="374">IO0 : BOOT (démarrage)</text>
+    <text x="612" y="391">IO45 : démarrage</text>
+    <text x="612" y="408">IO48 : LED RGB (LED_PIN)</text>
+    <text x="612" y="187">(IO43 / IO44)</text>
+  </g>
+
+  <!-- capteurs -->
+  <rect x="40" y="85" width="170" height="155" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="125" y="111" text-anchor="middle" font-weight="bold" fill="#1b1f24">BMP280 SEN0372</text>
+  <text x="125" y="129" text-anchor="middle" font-size="11" fill="#5f6b7a">pression · 0x76</text>
+  <g font-size="12" fill="#1b1f24" text-anchor="end">
+    <circle cx="210" cy="160" r="5" fill="#c62828"/><text x="198" y="164">VCC</text>
+    <circle cx="210" cy="180" r="5" fill="#212121"/><text x="198" y="184">GND</text>
+    <circle cx="210" cy="200" r="5" fill="#f9a825"/><text x="198" y="204">SCL</text>
+    <circle cx="210" cy="220" r="5" fill="#2e7d32"/><text x="198" y="224">SDA</text>
+  </g>
+  <rect x="40" y="255" width="170" height="145" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+  <text x="125" y="281" text-anchor="middle" font-weight="bold" fill="#1b1f24">ICM-20649</text>
+  <text x="125" y="314" text-anchor="middle" font-size="11" fill="#5f6b7a">adresse 0x68</text>
+  <text x="125" y="299" text-anchor="middle" font-size="11" fill="#5f6b7a">Adafruit 4464 · ±30 g</text>
+  <g font-size="12" fill="#1b1f24" text-anchor="end">
+    <circle cx="210" cy="320" r="5" fill="#c62828"/><text x="198" y="324">VIN</text>
+    <circle cx="210" cy="340" r="5" fill="#212121"/><text x="198" y="344">GND</text>
+    <circle cx="210" cy="360" r="5" fill="#f9a825"/><text x="198" y="364">SCL</text>
+    <circle cx="210" cy="380" r="5" fill="#2e7d32"/><text x="198" y="384">SDA</text>
+  </g>
+
+  <!-- bus I2C et alimentation des capteurs -->
+  <path d="M215 160 H250 M215 320 H250 M250 320 V150 H415" stroke="#c62828" stroke-width="2.5" fill="none"/>
+  <path d="M215 180 H270 M215 340 H270 M270 180 V507 H415" stroke="#212121" stroke-width="2.5" fill="none"/>
+  <path d="M215 200 H290 M215 360 H290 M290 200 V388 H415" stroke="#f9a825" stroke-width="2.5" fill="none"/>
+  <path d="M215 220 H310 M215 380 H310 M310 220 V380 M310 337 H415" stroke="#2e7d32" stroke-width="2.5" fill="none"/>
+  <circle cx="250" cy="160" r="3.5" fill="#c62828"/>
+  <circle cx="250" cy="320" r="3.5" fill="#c62828"/>
+  <circle cx="270" cy="180" r="3.5" fill="#212121"/>
+  <circle cx="270" cy="340" r="3.5" fill="#212121"/>
+  <circle cx="290" cy="200" r="3.5" fill="#f9a825"/>
+  <circle cx="290" cy="360" r="3.5" fill="#f9a825"/>
+  <circle cx="310" cy="220" r="3.5" fill="#2e7d32"/>
+  <circle cx="310" cy="380" r="3.5" fill="#2e7d32"/>
+  <circle cx="310" cy="337" r="3.5" fill="#2e7d32"/>
 
   <!-- LiPo -->
-  <rect x="40" y="380" width="170" height="90" rx="8" fill="#e8eef9" stroke="#3b5b9a" stroke-width="2"/>
-  <text x="125" y="415" text-anchor="middle" font-weight="bold" fill="#1b1f24">LiPo 1S 3,7 V</text>
-  <text x="125" y="435" text-anchor="middle" fill="#5f6b7a">~400 mAh</text>
-  <text x="125" y="455" text-anchor="middle" fill="#5f6b7a">JST-PH 2.0</text>
-
-  <!-- Interrupteur -->
-  <rect x="245" y="395" width="70" height="34" rx="5" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
-  <text x="280" y="417" text-anchor="middle" font-size="12" fill="#1b1f24">interrupteur</text>
-  <text x="280" y="447" text-anchor="middle" font-size="11" fill="#5f6b7a">(option)</text>
+  <rect x="40" y="620" width="170" height="90" rx="8" fill="#e8eef9" stroke="#3b5b9a" stroke-width="2"/>
+  <text x="125" y="655" text-anchor="middle" font-weight="bold" fill="#1b1f24">LiPo 1S 3,7 V</text>
+  <text x="125" y="675" text-anchor="middle" fill="#5f6b7a">510 mAh · 60 × 20 × 6</text>
+  <text x="125" y="695" text-anchor="middle" fill="#5f6b7a">prise → JST-PH 2.0</text>
+  <rect x="245" y="635" width="70" height="34" rx="5" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+  <text x="280" y="657" text-anchor="middle" font-size="12" fill="#1b1f24">interrupteur</text>
+  <text x="280" y="687" text-anchor="middle" font-size="11" fill="#5f6b7a">(option)</text>
 
   <!-- Shield batterie -->
-  <rect x="350" y="370" width="200" height="110" rx="8" fill="#eef7ee" stroke="#2f7d32" stroke-width="2"/>
-  <text x="450" y="400" text-anchor="middle" font-weight="bold" fill="#1b1f24">Shield batterie Wemos</text>
-  <text x="450" y="420" text-anchor="middle" fill="#5f6b7a">enfiché sous la D1 mini</text>
-  <rect x="356" y="438" width="86" height="26" rx="3" fill="#cfd8dc" stroke="#555"/>
-  <text x="399" y="456" text-anchor="middle" font-size="11" fill="#1b1f24">µUSB (charge)</text>
-  <rect x="490" y="438" width="54" height="26" rx="3" fill="#fff" stroke="#555"/>
-  <text x="517" y="456" text-anchor="middle" font-size="11" fill="#1b1f24">JST</text>
-
-  <!-- Liaison batterie -->
-  <path d="M210 405 H245" stroke="#d32f2f" stroke-width="3" fill="none"/>
-  <path d="M315 412 H330 V505 H517 V464" stroke="#d32f2f" stroke-width="3" fill="none"/>
-  <path d="M210 445 H230 V520 H530 V464" stroke="#212121" stroke-width="3" fill="none"/>
-  <text x="225" y="398" font-size="11" fill="#d32f2f">+</text>
-  <text x="215" y="440" font-size="11" fill="#212121">−</text>
-
-  <!-- D1 mini ESP32 -->
-  <rect x="330" y="90" width="240" height="230" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
-  <text x="450" y="122" text-anchor="middle" font-weight="bold" font-size="15" fill="#1b1f24">D1 mini ESP32</text>
-  <rect x="380" y="140" width="140" height="80" rx="4" fill="#cfd8dc" stroke="#78909c"/>
-  <text x="450" y="185" text-anchor="middle" fill="#37474f">ESP32-WROOM</text>
-  <rect x="425" y="296" width="50" height="24" rx="3" fill="#cfd8dc" stroke="#555"/>
-  <text x="450" y="313" text-anchor="middle" font-size="11" fill="#1b1f24">µUSB</text>
-  <text x="450" y="340" text-anchor="middle" font-size="11" fill="#1565c0">programmation</text>
-  <!-- broches côté gauche -->
-  <g font-size="12" fill="#1b1f24">
-    <circle cx="330" cy="150" r="5" fill="#c62828"/><text x="342" y="154">3V3</text>
-    <circle cx="330" cy="180" r="5" fill="#212121"/><text x="342" y="184">GND</text>
-    <circle cx="330" cy="210" r="5" fill="#f9a825"/><text x="342" y="214">IO22 (D1) SCL</text>
-    <circle cx="330" cy="240" r="5" fill="#2e7d32"/><text x="342" y="244">IO21 (D2) SDA</text>
-  </g>
-  <!-- broches côté droit -->
-  <g font-size="12" fill="#1b1f24" text-anchor="end">
-    <circle cx="570" cy="150" r="5" fill="#c62828"/><text x="558" y="154">3V3</text>
-    <circle cx="570" cy="180" r="5" fill="#212121"/><text x="558" y="184">GND</text>
-    <circle cx="570" cy="210" r="5" fill="#f9a825"/><text x="558" y="214">SCL IO22</text>
-    <circle cx="570" cy="240" r="5" fill="#2e7d32"/><text x="558" y="244">SDA IO21</text>
-  </g>
-  <text x="450" y="262" text-anchor="middle" font-size="11" fill="#1565c0">les deux côtés = les mêmes broches</text>
-  <text x="450" y="277" text-anchor="middle" font-size="11" fill="#1565c0">(bus I2C partagé, fils réunis à la soudure)</text>
-  <!-- empilement -->
-  <path d="M450 345 V370" stroke="#2f7d32" stroke-width="2" stroke-dasharray="5 4"/>
-  <text x="458" y="362" font-size="11" fill="#2f7d32">5V / GND par les headers</text>
-
-  <!-- BMP280 -->
-  <rect x="40" y="110" width="170" height="160" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
-  <text x="125" y="138" text-anchor="middle" font-weight="bold" fill="#1b1f24">GY-BMP280</text>
-  <text x="125" y="156" text-anchor="middle" font-size="11" fill="#5f6b7a">pression · 0x76</text>
-  <g font-size="12" fill="#1b1f24" text-anchor="end">
-    <circle cx="210" cy="180" r="5" fill="#c62828"/><text x="198" y="184">VCC</text>
-    <circle cx="210" cy="205" r="5" fill="#212121"/><text x="198" y="209">GND</text>
-    <circle cx="210" cy="230" r="5" fill="#f9a825"/><text x="198" y="234">SCL</text>
-    <circle cx="210" cy="255" r="5" fill="#2e7d32"/><text x="198" y="259">SDA</text>
-  </g>
-  <path d="M215 180 H270 V150 H325" stroke="#c62828" stroke-width="2.5" fill="none"/>
-  <path d="M215 205 H280 V180 H325" stroke="#212121" stroke-width="2.5" fill="none"/>
-  <path d="M215 230 H290 V210 H325" stroke="#f9a825" stroke-width="2.5" fill="none"/>
-  <path d="M215 255 H300 V240 H325" stroke="#2e7d32" stroke-width="2.5" fill="none"/>
-
-  <!-- MPU6050 -->
-  <rect x="690" y="110" width="170" height="160" rx="8" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
-  <text x="775" y="138" text-anchor="middle" font-weight="bold" fill="#1b1f24">GY-521 MPU6050</text>
-  <text x="775" y="156" text-anchor="middle" font-size="11" fill="#5f6b7a">accél. + gyro · 0x68</text>
-  <g font-size="12" fill="#1b1f24">
-    <circle cx="690" cy="180" r="5" fill="#c62828"/><text x="702" y="184">VCC</text>
-    <circle cx="690" cy="205" r="5" fill="#212121"/><text x="702" y="209">GND</text>
-    <circle cx="690" cy="230" r="5" fill="#f9a825"/><text x="702" y="234">SCL</text>
-    <circle cx="690" cy="255" r="5" fill="#2e7d32"/><text x="702" y="259">SDA</text>
-  </g>
-  <path d="M575 150 H630 V180 H685" stroke="#c62828" stroke-width="2.5" fill="none"/>
-  <path d="M575 180 H620 V205 H685" stroke="#212121" stroke-width="2.5" fill="none"/>
-  <path d="M575 210 H610 V230 H685" stroke="#f9a825" stroke-width="2.5" fill="none"/>
-  <path d="M575 240 H600 V255 H685" stroke="#2e7d32" stroke-width="2.5" fill="none"/>
+  <rect x="350" y="615" width="270" height="100" rx="8" fill="#eef7ee" stroke="#2f7d32" stroke-width="2"/>
+  <text x="500" y="642" text-anchor="middle" font-weight="bold" fill="#1b1f24">Shield batterie Wemos</text>
+  <text x="500" y="660" text-anchor="middle" fill="#5f6b7a">carte seule, sur la LiPo</text>
+  <rect x="356" y="675" width="86" height="26" rx="3" fill="#cfd8dc" stroke="#555"/><text x="399" y="693" text-anchor="middle" font-size="11" fill="#1b1f24">µUSB (charge)</text>
+  <rect x="540" y="675" width="54" height="26" rx="3" fill="#fff" stroke="#555"/><text x="567" y="693" text-anchor="middle" font-size="11" fill="#1b1f24">JST</text>
+  <text x="388" y="632" text-anchor="middle" font-size="10" fill="#1b1f24">5V</text><circle cx="388" cy="615" r="4" fill="#ef6c00"/>
+  <text x="600" y="632" text-anchor="middle" font-size="10" fill="#1b1f24">G</text><circle cx="600" cy="615" r="4" fill="#212121"/>
+  <path d="M388 611 V490 H415" stroke="#ef6c00" stroke-width="2.5" fill="none"/>
+  <path d="M600 611 V600 H630 V507 H605" stroke="#212121" stroke-width="2.5" fill="none"/>
+  <text x="330" y="484" font-size="11" fill="#ef6c00">5V → 5Vin</text>
+  <path d="M210 645 H245" stroke="#d32f2f" stroke-width="3" fill="none"/>
+  <path d="M315 652 H330 V730 H555 V701" stroke="#d32f2f" stroke-width="3" fill="none"/>
+  <path d="M210 685 H230 V740 H580 V701" stroke="#212121" stroke-width="3" fill="none"/>
+  <text x="225" y="638" font-size="11" fill="#d32f2f">+</text><text x="215" y="680" font-size="11" fill="#212121">−</text>
 
   <!-- légende -->
   <g font-size="12" fill="#1b1f24">
-    <text x="640" y="400" font-weight="bold">Légende</text>
-    <line x1="640" y1="420" x2="670" y2="420" stroke="#c62828" stroke-width="3"/><text x="680" y="424">3,3 V / + batterie</text>
-    <line x1="640" y1="442" x2="670" y2="442" stroke="#212121" stroke-width="3"/><text x="680" y="446">masse (GND)</text>
-    <line x1="640" y1="464" x2="670" y2="464" stroke="#f9a825" stroke-width="3"/><text x="680" y="468">SCL (horloge I2C)</text>
-    <line x1="640" y1="486" x2="670" y2="486" stroke="#2e7d32" stroke-width="3"/><text x="680" y="490">SDA (données I2C)</text>
+    <text x="680" y="460" font-weight="bold">Légende</text>
+    <line x1="680" y1="482" x2="710" y2="482" stroke="#c62828" stroke-width="3"/><text x="720" y="486">3,3 V / + batterie</text>
+    <line x1="680" y1="504" x2="710" y2="504" stroke="#212121" stroke-width="3"/><text x="720" y="508">masse (GND)</text>
+    <line x1="680" y1="526" x2="710" y2="526" stroke="#f9a825" stroke-width="3"/><text x="720" y="530">SCL (horloge I2C)</text>
+    <line x1="680" y1="548" x2="710" y2="548" stroke="#2e7d32" stroke-width="3"/><text x="720" y="552">SDA (données I2C)</text>
+    <line x1="680" y1="570" x2="710" y2="570" stroke="#ef6c00" stroke-width="3"/><text x="720" y="574">5 V du shield</text>
+    <circle cx="695" cy="592" r="4" fill="#fff" stroke="#78909c" stroke-width="1.5"/><text x="720" y="596">broche libre</text>
+    <circle cx="695" cy="614" r="4" fill="#fff" stroke="#ef6c00" stroke-width="2"/><text x="720" y="618">broche de démarrage (à éviter)</text>
+    <circle cx="695" cy="636" r="4" fill="#bdbdbd" stroke="#9e9e9e"/><text x="720" y="640">réservée PSRAM</text>
+    <text x="680" y="666" font-size="11" fill="#5f6b7a">Couper l'interrupteur avant</text>
+    <text x="680" y="681" font-size="11" fill="#5f6b7a">de brancher l'USB « COM ».</text>
   </g>
 </svg>

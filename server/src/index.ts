@@ -83,7 +83,7 @@ app.get('/api/launches/:id/trajectory', (req, res) => {
   res.json(trajectory);
 });
 
-// Interface web compilée (npm run build)
+// Interface web compilée (yarn build)
 if (fs.existsSync(WEB_DIST)) {
   app.use(express.static(WEB_DIST));
   app.get('/{*path}', (_req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
