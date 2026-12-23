@@ -110,6 +110,8 @@ Server environment variables: `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`
 
 ## Interface
 
+![ZAGA web interface: launch, settings, live curves and recorded launches](docs/interface.png)
+
 The interface is in French; button and section names are given as they appear on screen.
 
 - **Status**, top right: server connection, rocket connection (with the lag while catching up after a dropout), number of readings, firmware version.
