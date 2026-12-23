@@ -112,13 +112,13 @@ Server environment variables: `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`
 
 ![ZAGA web interface: launch, settings, live curves and recorded launches](docs/interface.png)
 
-The interface is in French; button and section names are given as they appear on screen.
+The interface is available in French and English; button and section names below are the English ones.
 
 - **Status**, top right: server connection, rocket connection (with the lag while catching up after a dropout), number of readings, firmware version.
-- **Lancement** (launch): optional name and the **Nouveau lancement** (New launch) button; while a launch is recording, its reading count and file size, and the **Arrêter le lancement** (Stop launch) button.
-- **Réglages** (settings): send interval (50–10,000 ms), sampling rate (1–100 Hz) and which sensor axis points toward the nose. The server stores them and sends them back to the rocket on every connection.
-- **En direct** (live): maxima (altitude, vertical speed, acceleration) and curves over a sliding window of the **last 30 seconds** (`LIVE_WINDOW_S` in `web/src/App.tsx`).
-- **Lancements enregistrés** (recorded launches): full curves, estimated trajectory and CSV download.
+- **Launch**: optional name and the **New launch** button; while a launch is recording, its reading count and file size, and the **Stop launch** button.
+- **Settings**: send interval (50–10,000 ms), sampling rate (1–100 Hz) and which sensor axis points toward the nose. The server stores them and sends them back to the rocket on every connection.
+- **Live**: maxima (altitude, vertical speed, acceleration) and curves over a sliding window of the **last 30 seconds** (`LIVE_WINDOW_S` in `web/src/App.tsx`).
+- **Recorded launches**: full curves, estimated trajectory and CSV download.
 - **Auto / Light / Dark theme**: for night launches, dark mode (midnight blue and gold, the logo's colors) keeps you from being dazzled. "Auto" follows the device setting; the choice is remembered in the browser.
 - **French / English**: the FR / EN switch next to the theme changes the interface language. By default it follows the browser language; the choice is remembered.
 
