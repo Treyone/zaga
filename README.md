@@ -1,130 +1,132 @@
 <p align="center">
-  <img src="web/public/logo.png" alt="ZAGA — Les pieds dans l'herbe, la tête dans les étoiles" width="220" />
+  <img src="web/public/logo.png" alt="ZAGA — Feet in the grass, head in the stars" width="220" />
 </p>
 
-<h1 align="center">ZAGA — télémétrie de fusée à eau</h1>
+<h1 align="center">ZAGA — water rocket telemetry</h1>
 
-<p align="center"><em>Les pieds dans l'herbe, la tête dans les étoiles</em></p>
+<p align="center"><em>Feet in the grass, head in the stars</em></p>
 
-Mesurer le vol de la fusée à eau **ZAGA** : **altitude**, **vitesse**, **accélération**, et tracer sa **trajectoire**. Une carte ESP32-S3 dans la coiffe envoie ses mesures par WiFi à un PC au sol, qui les enregistre et les affiche en direct dans le navigateur.
+Measure the flight of the **ZAGA** water rocket: **altitude**, **speed**, **acceleration**, and plot its **trajectory**. An ESP32-S3 board in the nose cone sends its readings over WiFi to a PC on the ground, which records them and shows them live in the browser.
 
-[Fonctionnement](#fonctionnement) · [Installation](#installation) · [Utilisation](#utilisation) · [Interface](#interface) · [Calculs](#calculs) · [Tests](#tests)
+[How it works](#how-it-works) · [Installation](#installation) · [Usage](#usage) · [Interface](#interface) · [Calculations](#calculations) · [Tests](#tests)
 
 ```
- ┌──────────── coiffe de la fusée ────────────┐            ┌──────────── PC au sol ─────────────┐
- │ BMP280 (pression) ─┐                       │   WiFi     │ serveur Node ── CSV par lancement  │
- │ ICM-20649 (±30 g) ─┼─ I2C ─── ESP32-S3 ────┼─ « ZAGA » ─┼─ (client WebSocket)                │
- │ LiPo + shield ─────┘        point d'accès  │            │      │                             │
- └────────────────────────────────────────────┘            │ navigateur ── interface React      │
+ ┌──────────── rocket nose cone ──────────────┐            ┌──────────── ground PC ─────────────┐
+ │ BMP280 (pressure) ─┐                       │   WiFi     │ Node server ── one CSV per launch  │
+ │ ICM-20649 (±30 g) ─┼─ I2C ─── ESP32-S3 ────┼─ "ZAGA" ───┼─ (WebSocket client)                │
+ │ LiPo + shield ─────┘        access point   │            │      │                             │
+ └────────────────────────────────────────────┘            │ browser ── React interface         │
                                                            └────────────────────────────────────┘
 ```
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| `firmware/` | code de l'ESP32-S3 N16R8 (PlatformIO, framework Arduino) |
-| `server/` | serveur Node.js (TypeScript) + simulateur de fusée |
-| `web/` | interface web React (Vite) |
-| `hardware/` | [schéma de câblage et liste du matériel](hardware/wiring.md) |
-| `cad/` | [modèles 3D](cad/README.md) : composants et coiffe ZAGA équipée (caisson électronique, platine, gravure) |
-| `data/launches/` | fichiers CSV des lancements (non versionnés) |
+| `firmware/` | ESP32-S3 N16R8 code (PlatformIO, Arduino framework) |
+| `server/` | Node.js server (TypeScript) + rocket simulator |
+| `web/` | React web interface (Vite) |
+| `hardware/` | [wiring diagram and parts list](hardware/wiring.md) |
+| `cad/` | [3D models](cad/README.md): components and the fitted ZAGA nose cone (electronics bay, mounting plate, engraving) |
+| `data/launches/` | launch CSV files (not versioned) |
 
-## Fonctionnement
+## How it works
 
-1. L'ESP32 crée le WiFi **`ZAGA`** (mot de passe `fusee1234`, modifiable dans `firmware/src/config.h`) et un serveur WebSocket sur `ws://192.168.4.1:81`.
-2. Le PC se connecte à ce WiFi ; le serveur Node se connecte au WebSocket (et se reconnecte tout seul) et envoie la configuration.
-3. L'ESP32 lit les capteurs **50 fois par seconde** et envoie les mesures **par lots toutes les 250 ms** (les deux réglables depuis l'interface).
-4. Chaque mesure a un numéro. Le serveur confirme (ack) ce qu'il a reçu ; l'ESP32 garde en RAM ce qui n'est pas confirmé (environ 60 s) et le renvoie si un message est perdu ou après une coupure (fusée hors de portée). Le serveur n'accepte les mesures que dans l'ordre : pas de trou, pas de doublon.
-5. Le serveur écrit un CSV par lancement, calcule altitude, vitesse et accélération, et les diffuse à l'interface.
+1. The ESP32 creates the **`ZAGA`** WiFi network (password `fusee1234`, configurable in `firmware/src/config.h`) and a WebSocket server on `ws://192.168.4.1:81`.
+2. The PC joins this WiFi; the Node server connects to the WebSocket (and reconnects automatically) and sends the configuration.
+3. The ESP32 reads the sensors **50 times per second** and sends the readings **in batches every 250 ms** (both adjustable from the interface).
+4. Each reading has a sequence number. The server acknowledges (ack) what it has received; the ESP32 keeps unacknowledged readings in RAM (about 60 s) and resends them if a message is lost or after a dropout (rocket out of range). The server only accepts readings in order: no gaps, no duplicates.
+5. The server writes one CSV per launch, computes altitude, speed and acceleration, and broadcasts them to the interface.
 
-### Protocole fusée ↔ serveur (JSON sur WebSocket)
+### Rocket ↔ server protocol (JSON over WebSocket)
 
-| Sens | Message |
+| Direction | Message |
 |---|---|
-| ESP → PC (à la connexion) | `{"type":"hello","bootId":123,"fw":"1.3.0","uptimeMs":5000,"sendIntervalMs":250,"sampleHz":50}` |
+| ESP → PC (on connect) | `{"type":"hello","bootId":123,"fw":"1.3.0","uptimeMs":5000,"sendIntervalMs":250,"sampleHz":50}` |
 | PC → ESP | `{"type":"config","sendIntervalMs":250,"sampleHz":50}` |
-| ESP → PC | `{"type":"batch","bootId":123,"firstUnacked":40,"samples":[[seq,tMs,pressionPa,tempC,ax,ay,az,gx,gy,gz],...]}` (accélérations en g, rotations en °/s) |
-| PC → ESP | `{"type":"ack","bootId":123,"seq":52}` (tout reçu jusqu'à 52) |
+| ESP → PC | `{"type":"batch","bootId":123,"firstUnacked":40,"samples":[[seq,tMs,pressurePa,tempC,ax,ay,az,gx,gy,gz],...]}` (accelerations in g, rotation rates in °/s) |
+| PC → ESP | `{"type":"ack","bootId":123,"seq":52}` (everything received up to 52) |
 
-### Fichier CSV
+### CSV file
 
-`data/launches/AAAA-MM-JJ_HH-mm-ss_nom.csv`, une ligne par mesure :
+`data/launches/YYYY-MM-DD_HH-mm-ss_name.csv`, one line per reading:
 `server_time_iso, boot_id, seq, t_ms, pressure_pa, temp_c, ax_g, ay_g, az_g, gx_dps, gy_dps, gz_dps, altitude_m, vspeed_ms, accel_g, saturated`
 
-`saturated = 1` : l'accéléromètre a atteint sa limite de ±30 g ; l'accélération réelle était plus forte.
+`saturated = 1`: the accelerometer hit its ±30 g limit; the actual acceleration was higher.
 
-### API HTTP du serveur
+### Server HTTP API
 
-| Requête | Effet |
+| Request | Effect |
 |---|---|
-| `GET /api/config` · `PUT /api/config` | lit / modifie les réglages (enregistrés dans `server/config.json` et envoyés à la fusée) |
-| `GET /api/launches` | lancement en cours et liste des lancements enregistrés |
-| `POST /api/launches` `{"name":"..."}` | démarre un nouveau lancement (la pression actuelle devient l'altitude 0) |
-| `GET /api/launches/:id/csv` | télécharge le CSV |
-| `GET /api/launches/:id/samples` | mesures du lancement, en JSON |
-| `GET /api/launches/:id/trajectory` | trajectoire estimée (422 si aucun décollage n'est détecté) |
-| WebSocket `/live` | état de la fusée et mesures en direct pour l'interface |
+| `GET /api/config` · `PUT /api/config` | reads / updates the settings (saved in `server/config.json` and sent to the rocket) |
+| `GET /api/launches` | current launch and list of recorded launches |
+| `POST /api/launches` `{"name":"..."}` | starts a new launch (the current pressure becomes altitude 0) |
+| `GET /api/launches/:id/csv` | downloads the CSV |
+| `GET /api/launches/:id/samples` | the launch's readings, as JSON |
+| `GET /api/launches/:id/trajectory` | estimated trajectory (422 if no liftoff is detected) |
+| WebSocket `/live` | rocket status and live readings for the interface |
 
 ## Installation
 
-Prérequis : Node.js 20+, Yarn (n'importe quelle version : la version 4 du projet est fournie dans `.yarn/releases`, ex. `npm i -g yarn`), [PlatformIO](https://platformio.org/) (CLI ou extension VS Code).
+Requirements: Node.js 20+, Yarn (any version: the project's Yarn 4 is bundled in `.yarn/releases`, e.g. `npm i -g yarn`), [PlatformIO](https://platformio.org/) (CLI or VS Code extension).
 
 ```bash
-yarn install         # serveur + interface + CAO (workspaces Yarn)
-yarn build           # compile l'interface et le serveur (nécessaire avant yarn start)
+yarn install         # server + interface + CAD (Yarn workspaces)
+yarn build           # builds the interface and the server (required before yarn start)
 ```
 
-Le projet est un monorepo **Yarn 4** (workspaces `server`, `web`, `cad`). `yarn check:deps` vérifie que les dépendances partagées ont la même version partout (`yarn.config.cjs`) et qu'elles sont dédupliquées. Yarn n'installe que des versions publiées depuis au moins 14 jours (`npmMinimalAgeGate` dans `.yarnrc.yml`).
+The project is a **Yarn 4** monorepo (workspaces `server`, `web`, `cad`). `yarn check:deps` checks that shared dependencies use the same version everywhere (`yarn.config.cjs`) and are deduplicated. Yarn only installs versions published at least 14 days ago (`npmMinimalAgeGate` in `.yarnrc.yml`).
 
 ### Firmware
 
 ```bash
 cd firmware
-pio run -t upload    # ESP32-S3 branchée sur son USB-C « COM », batterie coupée
-pio device monitor   # doit afficher « BMP280: OK, ICM-20649: OK »
+pio run -t upload    # ESP32-S3 plugged in through its "COM" USB-C port, battery off
+pio device monitor   # should print "BMP280: OK, ICM-20649: OK"
 ```
 
-## Utilisation
+## Usage
 
-### Sans matériel (simulateur)
+### Without hardware (simulator)
 
 ```bash
-yarn sim                                       # fausse fusée sur ws://localhost:8081 (un vol toutes les 40 s)
-ROCKET_URL=ws://localhost:8081 yarn start      # après yarn build ; interface sur http://localhost:3000
+yarn sim                                       # fake rocket on ws://localhost:8081 (one flight every 40 s)
+ROCKET_URL=ws://localhost:8081 yarn start      # after yarn build; interface at http://localhost:3000
 ```
 
-`yarn sim --drop` simule en plus des messages perdus et des coupures de connexion.
+`yarn sim --drop` also simulates lost messages and connection dropouts.
 
-Pour développer l'interface avec rechargement automatique : `ROCKET_URL=ws://localhost:8081 yarn dev`, puis http://localhost:5173.
+To work on the interface with hot reload: `ROCKET_URL=ws://localhost:8081 yarn dev`, then http://localhost:5173.
 
-### Le jour du lancement
+### Launch day
 
-1. Charger la batterie (micro-USB **du shield batterie**), allumer la fusée : la LED clignote.
-2. Connecter le PC au WiFi `ZAGA`, lancer `yarn start` (interface compilée au préalable avec `yarn build`, le terrain n'a pas Internet), ouvrir http://localhost:3000. La LED devient fixe et l'état passe à « Fusée connectée ».
-3. Poser la fusée sur le pas de tir, attendre 2 secondes sans la toucher, cliquer **Nouveau lancement** (la pression actuelle devient l'altitude 0).
-4. Lancer ! Les courbes s'affichent en direct tant que la fusée est à portée ; le reste arrive à la reconnexion.
-5. Dans « Lancements enregistrés » : **Voir** pour les courbes et la trajectoire estimée, **CSV** pour télécharger les données.
+1. Charge the battery (through the **battery shield's** micro-USB), switch the rocket on: the LED blinks.
+2. Connect the PC to the `ZAGA` WiFi, run `yarn start` (with the interface built beforehand using `yarn build`, since the field has no Internet), open http://localhost:3000. The LED turns solid and the status changes to « Fusée connectée » (rocket connected).
+3. Put the rocket on the launch pad, wait 2 seconds without touching it, click **Nouveau lancement** (New launch); the current pressure becomes altitude 0.
+4. Launch! The curves are drawn live while the rocket is in range; the rest arrives when it reconnects.
+5. In « Lancements enregistrés » (recorded launches): **Voir** (View) for the curves and estimated trajectory, **CSV** to download the data.
 
-Variables d'environnement du serveur : `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`), `DATA_DIR` (`data/launches`).
+Server environment variables: `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`), `DATA_DIR` (`data/launches`).
 
 ## Interface
 
-- **État** en haut à droite : connexion au serveur, connexion à la fusée (avec le retard en cas de rattrapage après une coupure), nombre de mesures, version du firmware.
-- **Lancement** : nom facultatif et bouton **Nouveau lancement**.
-- **Réglages** : intervalle d'envoi (50–10 000 ms), fréquence de mesure (1–100 Hz) et axe du capteur qui pointe vers le nez. Ils sont mémorisés par le serveur et renvoyés à la fusée à chaque connexion.
-- **En direct** : maxima (altitude, vitesse verticale, accélération) et courbes sur une fenêtre glissante des **30 dernières secondes** (`LIVE_WINDOW_S` dans `web/src/App.tsx`).
-- **Lancements enregistrés** : courbes complètes, trajectoire estimée et téléchargement du CSV.
-- **Thème Auto / Clair / Sombre** : pour les lancements de nuit, le mode sombre (bleu nuit et or, les couleurs du logo) évite d'être ébloui. « Auto » suit le réglage de l'appareil ; le choix est mémorisé dans le navigateur.
+The interface is in French; button and section names are given as they appear on screen.
 
-## Calculs
+- **Status**, top right: server connection, rocket connection (with the lag while catching up after a dropout), number of readings, firmware version.
+- **Lancement** (launch): optional name and the **Nouveau lancement** (New launch) button.
+- **Réglages** (settings): send interval (50–10,000 ms), sampling rate (1–100 Hz) and which sensor axis points toward the nose. The server stores them and sends them back to the rocket on every connection.
+- **En direct** (live): maxima (altitude, vertical speed, acceleration) and curves over a sliding window of the **last 30 seconds** (`LIVE_WINDOW_S` in `web/src/App.tsx`).
+- **Lancements enregistrés** (recorded launches): full curves, estimated trajectory and CSV download.
+- **Auto / Light / Dark theme**: for night launches, dark mode (midnight blue and gold, the logo's colors) keeps you from being dazzled. "Auto" follows the device setting; the choice is remembered in the browser.
 
-- **Altitude** : formule barométrique `44330 × (1 − (p/p₀)^(1/5,255))`, p₀ = pression au sol, lissée par un filtre alpha-bêta. Précision du BMP280 : environ ±1 m.
-- **Vitesse verticale** : dérivée de l'altitude lissée.
-- **Accélération** : norme du vecteur mesuré par l'ICM-20649, en g (1 g au repos).
-- **Trajectoire** (après le vol) : l'inclinaison au départ vient de la gravité mesurée sur le pas de tir, le gyroscope suit ensuite l'orientation de la fusée ; comme une fusée stable vole dans l'axe de son nez, la vitesse horizontale se déduit de la vitesse verticale (baromètre) et de l'inclinaison. C'est une **estimation** : elle ne dépend pas de l'accéléromètre saturé, mais la dérive du gyroscope et la descente sous parachute la rendent approximative. Indiquer dans les réglages l'axe de l'ICM-20649 qui pointe vers le nez (`z` avec la platine de la coiffe).
+## Calculations
+
+- **Altitude**: barometric formula `44330 × (1 − (p/p₀)^(1/5.255))`, p₀ = ground pressure, smoothed with an alpha-beta filter. BMP280 accuracy: about ±1 m.
+- **Vertical speed**: derivative of the smoothed altitude.
+- **Acceleration**: magnitude of the vector measured by the ICM-20649, in g (1 g at rest).
+- **Trajectory** (after the flight): the initial tilt comes from the gravity measured on the launch pad, then the gyroscope tracks the rocket's orientation; since a stable rocket flies along its nose axis, horizontal speed is derived from vertical speed (barometer) and tilt. This is an **estimate**: it does not rely on the saturated accelerometer, but gyroscope drift and the descent under parachute make it approximate. In the settings, set the ICM-20649 axis that points toward the nose (`z` with the nose cone's mounting plate).
 
 ## Tests
 
 ```bash
-yarn test            # tests du serveur (physique, numérotation des mesures)
-yarn cad             # régénère les modèles 3D et contrôle la coiffe
+yarn test            # server tests (physics, reading sequence numbers)
+yarn cad             # regenerates the 3D models and checks the nose cone
 ```
