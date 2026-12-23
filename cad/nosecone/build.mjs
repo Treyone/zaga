@@ -143,14 +143,14 @@ check(Z_CUT + 0.2 + (R_CYL_IN + INTO_WALL - R_BAY + LEDGE) < Z_LEDGE, 'rebord : 
 const cavity = Manifold.cylinder(Z_BOT + 1 - Z_CAV, R_BAY, R_BAY, SEG).translate([0, 0, Z_CAV]);
 const cloison = Manifold.cylinder(CLOISON - 0.02, R_BAY - FIT, R_BAY - FIT, SEG).translate([0, 0, Z_LEDGE + 0.01]);
 
-// Platine tenue par 4 vis M3 radiales : trou Ø3,4 dans la bague, insert laiton Ø4 × 6 dans le rebord de la platine
+// Platine tenue par 4 vis M3 radiales : trou Ø3 dans la bague, insert laiton Ø4 × 6 dans le rebord de la platine
 const SCREW_ANGLES = [0, 90, 180, 270]; // entre les prises statiques
 const RIM = { w: 7, h: 4 }; // blocs des inserts de la platine (profondeur radiale, hauteur)
 const SCREW_H = (RIM.h - SLED) / 2; // axe des vis, repère platine
 const Z_SCREW = Z_BOT - SCREW_H;
 const radial = (r0, r1, radius, z) =>
   Manifold.cylinder(r1 - r0, radius, radius, 24).rotate([0, 90, 0]).translate([r0, 0, z]);
-const screwHoles = Manifold.union(SCREW_ANGLES.map((a) => radial(R_BAY - 1, R_CYL_OUT + 1, 1.7, Z_SCREW).rotate([0, 0, a])));
+const screwHoles = Manifold.union(SCREW_ANGLES.map((a) => radial(R_BAY - 1, R_CYL_OUT + 1, 1.5, Z_SCREW).rotate([0, 0, a])));
 
 // Prises statiques : 4 trous Ø1,2 à travers la bague, qui sert de chambre statique au BMP280
 const PORT_Z = Z_CAV + 6;
@@ -235,6 +235,9 @@ const R_SLED = R_BAY - FIT;
 // - de l'autre côté, debout dans un berceau : le shield batterie.
 const PITCH = 2.54;
 const PIN_SLOT_DEPTH = 6.5; // broches de 6 mm sous le support plastique du header
+// Chaque pilier = 2 parois verticales de part et d'autre de la rangée de broches, avec un vide de 2,2 mm entre elles,
+// du fond de la platine jusqu'en haut et ouvert aux 2 bouts : les fils y passent jusqu'à la platine.
+const POST = { gap: 2.2, inner: 1.1, outer: 1.8 }; // vide, paroi côté LiPo (limitée par la LiPo), paroi côté extérieur
 const H_BOARD = 2.5 + DUPONT.length + DUPONT.bend + 0.5; // dessous du circuit de la carte
 const POST_TOP = H_BOARD - 2.5; // dessus des piliers = dessous du support plastique des headers
 const S3_POS = { x: -(S3.length + S3.antenna + 1) / 2 + 1, y: -S3.width / 2, h: H_BOARD };
@@ -247,6 +250,12 @@ const LIPO = { x: -30, y: -10, h: 0 }; // 60 × 20 × 6, sous la carte
 const SENSOR_H = 3; // plots des capteurs : les broches dépassent de 2,5 mm sous leur circuit
 const IMU = { x: -12.85, y: -33.5, h: SENSOR_H, w: 25.7 }; // header côté carte
 const BARO = { x: 13.3, y: -28.8, h: SENSOR_H, w: 18 }; // header côté carte
+// Fixation des capteurs (repère du capteur, à vérifier au pied à coulisse) : vis autotaraudeuses dans des pré-trous
+// borgnes à travers les plots. ICM-20649 : 2 trous Ø2,5 (M2,5) du côté opposé au header (ceux du côté header sont sous
+// les fiches Dupont) ; BMP280 : 2 trous Ø1 (M1) à 7,5 mm d'entraxe, le long du bord opposé au header, à 1,7 mm du bord.
+const IMU_SCREWS = { holes: [[2.5, 2.5], [IMU.w - 2.5, 2.5]], pilot: 2.1 };
+const BARO_SCREWS = { holes: [[BARO.w / 2 - 3.75, 1.7], [BARO.w / 2 + 3.75, 1.7]], pilot: 0.9, boss: 3 };
+const PILOT_BOTTOM = -SLED + 0.6; // les pré-trous ne traversent pas la platine (chambre statique)
 const SHIELD = { x: -17.1, y: 25.2 }; // debout : circuit de y = 24 à 25,2, composants vers la carte
 // SS12D00G3 : levier de 3 mm. Le corps est enfoncé de 1,5 mm dans la platine pour que le levier dépasse de 2 mm dessous.
 const SWITCH = { x: -26, y: -26, w: 8.5, d: 3.6, hBody: 3.5, pocket: 1.5 };
@@ -276,7 +285,9 @@ const sledParts = [
   ...Object.entries(S3_POSTS).flatMap(([y, spans]) =>
     spans.map((span) => {
       const [x0, x1] = postSpan(+y, span);
-      return box(x0, +y - 2.2, 0, x1, +y + 2.2, POST_TOP);
+      const s = Math.sign(+y); // vers l'extérieur
+      const [ya, yb] = [+y - s * (POST.gap / 2 + POST.inner), +y + s * (POST.gap / 2 + POST.outer)];
+      return box(x0, Math.min(ya, yb), 0, x1, Math.max(ya, yb), POST_TOP);
     }),
   ),
   // ICM-20649 : 4 plots aux coins
@@ -290,6 +301,10 @@ const sledParts = [
   // (les broches du header dépassent de 2,5 mm sous le circuit, de x = 2,3 à 15,7)
   box(BARO.x, BARO.y, 0, BARO.x + 1.9, BARO.y + 11.5, BARO.h),
   box(BARO.x + BARO.w - 1.9, BARO.y, 0, BARO.x + BARO.w, BARO.y + 11.5, BARO.h),
+  // BMP280 : 2 bossages sous ses trous de fixation
+  ...BARO_SCREWS.holes.map(([dx, dy]) =>
+    Manifold.cylinder(BARO.h, BARO_SCREWS.boss / 2, BARO_SCREWS.boss / 2, 24).translate([BARO.x + dx, BARO.y + dy, 0]),
+  ),
   // berceau du shield debout : dosseret derrière le circuit, butée devant, sous les composants
   box(-15, SHIELD.y + 0.2, 0, 15, SHIELD.y + 1.6, 8),
   box(-15, SHIELD.y - 2.6, 0, 15, SHIELD.y - 1.4, 5),
@@ -300,20 +315,20 @@ const sledParts = [
 const sledHoles = [
   // inserts laiton M3 Ø4 × 6, radiaux, dans les blocs
   ...SCREW_ANGLES.map((a) => radial(R_SLED - 6, R_SLED + 1, 2, SCREW_H).rotate([0, 0, a])),
-  // fentes des broches dans les piliers
+  // vide entre les 2 parois de chaque pilier, jusqu'au fond de la platine
   ...Object.entries(S3_POSTS).flatMap(([y, spans]) =>
     spans.map((span) => {
       const [x0, x1] = postSpan(+y, span);
-      return box(x0 + 0.3, +y - 0.75, POST_TOP - PIN_SLOT_DEPTH, x1 - 0.3, +y + 0.75, POST_TOP + 1);
+      return box(x0 - 1, +y - POST.gap / 2, 0, x1 + 1, +y + POST.gap / 2, POST_TOP + 1);
     }),
   ),
-  // tunnels des colliers à travers les piliers, sous les fentes : le collier passe sous la carte et l'enserre
+  // trous des colliers à travers les parois des piliers, sous le bout des broches : le collier passe sous la carte et l'enserre
   ...TIE_X.map((x) => box(x - 1.8, -20, POST_TOP - PIN_SLOT_DEPTH - 4, x + 1.8, 20, POST_TOP - PIN_SLOT_DEPTH - 1.5)),
-  // pilotes Ø2,1 pour vis M2,5 dans 2 trous de l'ICM-20649 (à vérifier sur la carte)
+  // pré-trous des vis des capteurs (M2,5 pour l'ICM-20649, M1 pour le BMP280)
   ...[
-    [2.5, 2.5],
-    [IMU.w - 2.5, 2.5],
-  ].map(([dx, dy]) => Manifold.cylinder(IMU.h + 1, 1.05, 1.05, 16).translate([IMU.x + dx, IMU.y + dy, -0.5])),
+    ...IMU_SCREWS.holes.map(([dx, dy]) => [IMU.x + dx, IMU.y + dy, IMU_SCREWS.pilot]),
+    ...BARO_SCREWS.holes.map(([dx, dy]) => [BARO.x + dx, BARO.y + dy, BARO_SCREWS.pilot]),
+  ].map(([x, y, d]) => Manifold.cylinder(SENSOR_H + 1 - PILOT_BOTTOM, d / 2, d / 2, 16).translate([x, y, PILOT_BOTTOM])),
   // poche du corps de l'interrupteur et fente du levier
   box(SWITCH.x - 0.1, SWITCH.y - 0.1, -SWITCH.pocket, SWITCH.x + SWITCH.w + 0.1, SWITCH.y + SWITCH.d + 0.1, 1),
   box(SWITCH.x + SWITCH.w / 2 - 2.75, SWITCH.y + SWITCH.d / 2 - 1, -SLED - 1, SWITCH.x + SWITCH.w / 2 + 2.75, SWITCH.y + SWITCH.d / 2 + 1, 1),
