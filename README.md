@@ -1,6 +1,14 @@
-# ZAGA — télémétrie de fusée à eau
+<p align="center">
+  <img src="web/public/logo.png" alt="ZAGA — Les pieds dans l'herbe, la tête dans les étoiles" width="220" />
+</p>
 
-Mesurer le vol de la fusée à eau **ZAGA** : **altitude**, **vitesse**, **accélération**, et tracer sa **trajectoire**.
+<h1 align="center">ZAGA — télémétrie de fusée à eau</h1>
+
+<p align="center"><em>Les pieds dans l'herbe, la tête dans les étoiles</em></p>
+
+Mesurer le vol de la fusée à eau **ZAGA** : **altitude**, **vitesse**, **accélération**, et tracer sa **trajectoire**. Une carte ESP32-S3 dans la coiffe envoie ses mesures par WiFi à un PC au sol, qui les enregistre et les affiche en direct dans le navigateur.
+
+[Fonctionnement](#fonctionnement) · [Installation](#installation) · [Utilisation](#utilisation) · [Interface](#interface) · [Calculs](#calculs) · [Tests](#tests)
 
 ```
  ┌──────────── coiffe de la fusée ────────────┐            ┌──────────── PC au sol ─────────────┐
@@ -13,7 +21,7 @@ Mesurer le vol de la fusée à eau **ZAGA** : **altitude**, **vitesse**, **accé
 
 | Dossier | Contenu |
 |---|---|
-| `firmware/` | code de l'ESP32 (PlatformIO, framework Arduino) |
+| `firmware/` | code de l'ESP32-S3 N16R8 (PlatformIO, framework Arduino) |
 | `server/` | serveur Node.js (TypeScript) + simulateur de fusée |
 | `web/` | interface web React (Vite) |
 | `hardware/` | [schéma de câblage et liste du matériel](hardware/wiring.md) |
@@ -28,11 +36,11 @@ Mesurer le vol de la fusée à eau **ZAGA** : **altitude**, **vitesse**, **accé
 4. Chaque mesure a un numéro. Le serveur confirme (ack) ce qu'il a reçu ; l'ESP32 garde en RAM ce qui n'est pas confirmé (environ 60 s) et le renvoie si un message est perdu ou après une coupure (fusée hors de portée). Le serveur n'accepte les mesures que dans l'ordre : pas de trou, pas de doublon.
 5. Le serveur écrit un CSV par lancement, calcule altitude, vitesse et accélération, et les diffuse à l'interface.
 
-### Protocole (JSON sur WebSocket)
+### Protocole fusée ↔ serveur (JSON sur WebSocket)
 
 | Sens | Message |
 |---|---|
-| ESP → PC (à la connexion) | `{"type":"hello","bootId":123,"fw":"1.0.0","uptimeMs":5000,...}` |
+| ESP → PC (à la connexion) | `{"type":"hello","bootId":123,"fw":"1.3.0","uptimeMs":5000,"sendIntervalMs":250,"sampleHz":50}` |
 | PC → ESP | `{"type":"config","sendIntervalMs":250,"sampleHz":50}` |
 | ESP → PC | `{"type":"batch","bootId":123,"firstUnacked":40,"samples":[[seq,tMs,pressionPa,tempC,ax,ay,az,gx,gy,gz],...]}` (accélérations en g, rotations en °/s) |
 | PC → ESP | `{"type":"ack","bootId":123,"seq":52}` (tout reçu jusqu'à 52) |
@@ -44,13 +52,25 @@ Mesurer le vol de la fusée à eau **ZAGA** : **altitude**, **vitesse**, **accé
 
 `saturated = 1` : l'accéléromètre a atteint sa limite de ±30 g ; l'accélération réelle était plus forte.
 
+### API HTTP du serveur
+
+| Requête | Effet |
+|---|---|
+| `GET /api/config` · `PUT /api/config` | lit / modifie les réglages (enregistrés dans `server/config.json` et envoyés à la fusée) |
+| `GET /api/launches` | lancement en cours et liste des lancements enregistrés |
+| `POST /api/launches` `{"name":"..."}` | démarre un nouveau lancement (la pression actuelle devient l'altitude 0) |
+| `GET /api/launches/:id/csv` | télécharge le CSV |
+| `GET /api/launches/:id/samples` | mesures du lancement, en JSON |
+| `GET /api/launches/:id/trajectory` | trajectoire estimée (422 si aucun décollage n'est détecté) |
+| WebSocket `/live` | état de la fusée et mesures en direct pour l'interface |
+
 ## Installation
 
 Prérequis : Node.js 20+, Yarn (n'importe quelle version : la version 4 du projet est fournie dans `.yarn/releases`, ex. `npm i -g yarn`), [PlatformIO](https://platformio.org/) (CLI ou extension VS Code).
 
 ```bash
 yarn install         # serveur + interface + CAO (workspaces Yarn)
-yarn build           # compile l'interface et le serveur
+yarn build           # compile l'interface et le serveur (nécessaire avant yarn start)
 ```
 
 Le projet est un monorepo **Yarn 4** (workspaces `server`, `web`, `cad`). `yarn check:deps` vérifie que les dépendances partagées ont la même version partout (`yarn.config.cjs`) et qu'elles sont dédupliquées. Yarn n'installe que des versions publiées depuis au moins 14 jours (`npmMinimalAgeGate` dans `.yarnrc.yml`).
@@ -69,7 +89,7 @@ pio device monitor   # doit afficher « BMP280: OK, ICM-20649: OK »
 
 ```bash
 yarn sim                                       # fausse fusée sur ws://localhost:8081 (un vol toutes les 40 s)
-ROCKET_URL=ws://localhost:8081 yarn start      # interface sur http://localhost:3000
+ROCKET_URL=ws://localhost:8081 yarn start      # après yarn build ; interface sur http://localhost:3000
 ```
 
 `yarn sim --drop` simule en plus des messages perdus et des coupures de connexion.
@@ -79,12 +99,21 @@ Pour développer l'interface avec rechargement automatique : `ROCKET_URL=ws://lo
 ### Le jour du lancement
 
 1. Charger la batterie (micro-USB **du shield batterie**), allumer la fusée : la LED clignote.
-2. Connecter le PC au WiFi `ZAGA`, lancer `yarn start`, ouvrir http://localhost:3000. La LED devient fixe et l'état passe à « Fusée connectée ».
+2. Connecter le PC au WiFi `ZAGA`, lancer `yarn start` (interface compilée au préalable avec `yarn build`, le terrain n'a pas Internet), ouvrir http://localhost:3000. La LED devient fixe et l'état passe à « Fusée connectée ».
 3. Poser la fusée sur le pas de tir, attendre 2 secondes sans la toucher, cliquer **Nouveau lancement** (la pression actuelle devient l'altitude 0).
 4. Lancer ! Les courbes s'affichent en direct tant que la fusée est à portée ; le reste arrive à la reconnexion.
 5. Dans « Lancements enregistrés » : **Voir** pour les courbes et la trajectoire estimée, **CSV** pour télécharger les données.
 
 Variables d'environnement du serveur : `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`), `DATA_DIR` (`data/launches`).
+
+## Interface
+
+- **État** en haut à droite : connexion au serveur, connexion à la fusée (avec le retard en cas de rattrapage après une coupure), nombre de mesures, version du firmware.
+- **Lancement** : nom facultatif et bouton **Nouveau lancement**.
+- **Réglages** : intervalle d'envoi (50–10 000 ms), fréquence de mesure (1–100 Hz) et axe du capteur qui pointe vers le nez. Ils sont mémorisés par le serveur et renvoyés à la fusée à chaque connexion.
+- **En direct** : maxima (altitude, vitesse verticale, accélération) et courbes sur une fenêtre glissante des **30 dernières secondes** (`LIVE_WINDOW_S` dans `web/src/App.tsx`).
+- **Lancements enregistrés** : courbes complètes, trajectoire estimée et téléchargement du CSV.
+- **Thème Auto / Clair / Sombre** : pour les lancements de nuit, le mode sombre (bleu nuit et or, les couleurs du logo) évite d'être ébloui. « Auto » suit le réglage de l'appareil ; le choix est mémorisé dans le navigateur.
 
 ## Calculs
 
