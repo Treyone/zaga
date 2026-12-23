@@ -27,7 +27,8 @@ interface CurrentLaunch {
   id: string;
   name: string;
   startedAt: string;
-  file: string;
+  // null en attente : les mesures sont affichées mais pas enregistrées
+  file: string | null;
   samples: Sample[];
   sampleCount: number;
 }
@@ -37,7 +38,11 @@ export class LaunchManager {
 
   constructor(private readonly dir: string) {
     fs.mkdirSync(dir, { recursive: true });
-    this.start('attente');
+    this.idle();
+  }
+
+  get recording(): boolean {
+    return this.current.file !== null;
   }
 
   // Ferme le lancement courant et en commence un nouveau.
@@ -60,12 +65,38 @@ export class LaunchManager {
     return this.currentInfo();
   }
 
+  // Termine le lancement en cours : le fichier est complet et apparaît dans la liste.
+  // Renvoie le lancement terminé, ou null s'il n'y en avait pas.
+  stop(): LaunchInfo | null {
+    if (!this.recording) return null;
+    const c = this.current;
+    // Lancement sans mesure : on crée quand même le fichier (en-tête seul)
+    if (!fs.existsSync(c.file!)) fs.writeFileSync(c.file!, CSV_HEADER + '\n');
+    const done = { ...this.currentInfo(), recording: false };
+    this.idle();
+    return done;
+  }
+
+  // Attente entre deux lancements : rien n'est écrit sur le disque
+  private idle(): void {
+    this.current = {
+      id: `attente-${timestamp(new Date())}`,
+      name: 'attente',
+      startedAt: new Date().toISOString(),
+      file: null,
+      samples: [],
+      sampleCount: 0,
+    };
+  }
+
   append(samples: Sample[]): void {
     if (samples.length === 0) return;
     const c = this.current;
-    const lines = samples.map(sampleToCsv).join('\n') + '\n';
-    if (!fs.existsSync(c.file)) fs.writeFileSync(c.file, CSV_HEADER + '\n');
-    fs.appendFileSync(c.file, lines);
+    if (c.file) {
+      const lines = samples.map(sampleToCsv).join('\n') + '\n';
+      if (!fs.existsSync(c.file)) fs.writeFileSync(c.file, CSV_HEADER + '\n');
+      fs.appendFileSync(c.file, lines);
+    }
     c.sampleCount += samples.length;
     c.samples.push(...samples);
     if (c.samples.length > MAX_MEMORY_SAMPLES) c.samples.splice(0, c.samples.length - MAX_MEMORY_SAMPLES);
@@ -73,7 +104,14 @@ export class LaunchManager {
 
   currentInfo(): LaunchInfo {
     const c = this.current;
-    return { id: c.id, name: c.name, startedAt: c.startedAt, sampleCount: c.sampleCount, sizeBytes: this.size(c.file) };
+    return {
+      id: c.id,
+      name: c.name,
+      startedAt: c.startedAt,
+      sampleCount: c.sampleCount,
+      sizeBytes: c.file ? this.size(c.file) : 0,
+      recording: c.file !== null,
+    };
   }
 
   currentSamples(): Sample[] {
@@ -90,7 +128,14 @@ export class LaunchManager {
         const stat = fs.statSync(file);
         const name = id.split('_').slice(2).join('_') || 'lancement';
         const sampleCount = Math.max(0, fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).length - 1);
-        return { id, name, startedAt: stat.birthtime.toISOString(), sampleCount, sizeBytes: stat.size };
+        return {
+          id,
+          name,
+          startedAt: stat.birthtime.toISOString(),
+          sampleCount,
+          sizeBytes: stat.size,
+          recording: file === this.current.file,
+        };
       })
       .sort((a, b) => b.id.localeCompare(a.id));
   }

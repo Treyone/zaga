@@ -51,6 +51,16 @@ app.post('/api/launches', (req, res) => {
   res.status(201).json(launch);
 });
 
+app.post('/api/launches/stop', (_req, res) => {
+  const launch = launches.stop();
+  if (!launch) {
+    res.status(409).json({ error: 'Aucun lancement en cours' });
+    return;
+  }
+  ui.broadcast({ type: 'launch', launch: launches.currentInfo() });
+  res.json(launch);
+});
+
 app.get('/api/launches/:id/csv', (req, res) => {
   const file = launches.fileOf(req.params.id);
   if (!file) {

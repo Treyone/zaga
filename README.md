@@ -59,6 +59,7 @@ Measure the flight of the **ZAGA** water rocket: **altitude**, **speed**, **acce
 | `GET /api/config` · `PUT /api/config` | reads / updates the settings (saved in `server/config.json` and sent to the rocket) |
 | `GET /api/launches` | current launch and list of recorded launches |
 | `POST /api/launches` `{"name":"..."}` | starts a new launch (the current pressure becomes altitude 0) |
+| `POST /api/launches/stop` | ends the current launch and closes its CSV (409 if none is running) |
 | `GET /api/launches/:id/csv` | downloads the CSV |
 | `GET /api/launches/:id/samples` | the launch's readings, as JSON |
 | `GET /api/launches/:id/trajectory` | estimated trajectory (422 if no liftoff is detected) |
@@ -102,7 +103,8 @@ To work on the interface with hot reload: `ROCKET_URL=ws://localhost:8081 yarn d
 2. Connect the PC to the `ZAGA` WiFi, run `yarn start` (with the interface built beforehand using `yarn build`, since the field has no Internet), open http://localhost:3000. The LED turns solid and the status changes to « Fusée connectée » (rocket connected).
 3. Put the rocket on the launch pad, wait 2 seconds without touching it, click **Nouveau lancement** (New launch); the current pressure becomes altitude 0.
 4. Launch! The curves are drawn live while the rocket is in range; the rest arrives when it reconnects.
-5. In « Lancements enregistrés » (recorded launches): **Voir** (View) for the curves and estimated trajectory, **CSV** to download the data.
+5. Once the rocket is recovered and its data has caught up, click **Arrêter le lancement** (Stop launch): the CSV is closed and the server goes back to waiting. Readings received outside a launch are shown live but not recorded.
+6. In « Lancements enregistrés » (recorded launches): **Voir** (View) for the curves and estimated trajectory, **CSV** to download the data.
 
 Server environment variables: `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`), `DATA_DIR` (`data/launches`).
 
@@ -111,7 +113,7 @@ Server environment variables: `PORT` (3000), `ROCKET_URL` (`ws://192.168.4.1:81`
 The interface is in French; button and section names are given as they appear on screen.
 
 - **Status**, top right: server connection, rocket connection (with the lag while catching up after a dropout), number of readings, firmware version.
-- **Lancement** (launch): optional name and the **Nouveau lancement** (New launch) button.
+- **Lancement** (launch): optional name and the **Nouveau lancement** (New launch) button; while a launch is recording, its reading count and file size, and the **Arrêter le lancement** (Stop launch) button.
 - **Réglages** (settings): send interval (50–10,000 ms), sampling rate (1–100 Hz) and which sensor axis points toward the nose. The server stores them and sends them back to the rocket on every connection.
 - **En direct** (live): maxima (altitude, vertical speed, acceleration) and curves over a sliding window of the **last 30 seconds** (`LIVE_WINDOW_S` in `web/src/App.tsx`).
 - **Lancements enregistrés** (recorded launches): full curves, estimated trajectory and CSV download.

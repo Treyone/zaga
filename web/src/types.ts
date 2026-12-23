@@ -32,6 +32,8 @@ export interface LaunchInfo {
   startedAt: string;
   sampleCount: number;
   sizeBytes: number;
+  // Vrai tant que le lancement est en cours d'enregistrement
+  recording: boolean;
 }
 
 export interface RocketStatus {

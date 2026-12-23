@@ -43,7 +43,7 @@ export function LaunchList({ currentId }: { currentId: string | null }) {
             <div className="row">
               <div>
                 <strong>{l.name}</strong> <span className="muted small">{l.id}</span>
-                {l.id === currentId && <span className="pill ok small">en cours</span>}
+                {l.recording && <span className="pill ok small">en cours</span>}
                 <div className="muted small">
                   {l.sampleCount} mesures · {(l.sizeBytes / 1024).toFixed(0)} Ko
                 </div>

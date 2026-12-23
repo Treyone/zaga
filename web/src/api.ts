@@ -14,6 +14,7 @@ export const api = {
   saveConfig: (config: Partial<AppConfig>) =>
     request<AppConfig>('/api/config', { method: 'PUT', body: JSON.stringify(config) }),
   newLaunch: (name: string) => request<LaunchInfo>('/api/launches', { method: 'POST', body: JSON.stringify({ name }) }),
+  stopLaunch: () => request<LaunchInfo>('/api/launches/stop', { method: 'POST' }),
   launches: () => request<{ current: LaunchInfo; launches: LaunchInfo[] }>('/api/launches'),
   samples: (id: string) => request<Sample[]>(`/api/launches/${encodeURIComponent(id)}/samples`),
   trajectory: (id: string) => request<Trajectory>(`/api/launches/${encodeURIComponent(id)}/trajectory`),
