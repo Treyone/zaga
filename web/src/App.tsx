@@ -5,6 +5,9 @@ import { LaunchPanel } from './components/LaunchPanel';
 import { StatusBar } from './components/StatusBar';
 import { useLive } from './useLive';
 
+// Largeur de la fenêtre glissante des graphiques en direct
+const LIVE_WINDOW_S = 30;
+
 export function App() {
   const live = useLive();
 
@@ -24,7 +27,7 @@ export function App() {
 
       <section className="card">
         <h2>En direct {live.launch && <span className="muted">— {live.launch.name}</span>}</h2>
-        <FlightCharts samples={live.samples} />
+        <FlightCharts samples={live.samples} windowS={LIVE_WINDOW_S} />
       </section>
 
       <LaunchList currentId={live.launch?.id ?? null} />

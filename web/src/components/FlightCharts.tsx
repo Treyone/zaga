@@ -13,20 +13,38 @@ interface Point {
   saturated: boolean;
 }
 
-// Réduit le nombre de points affichés en gardant les pics d'accélération
-function decimate(samples: Sample[]): Point[] {
+// Réduit le nombre de points affichés en gardant les pics d'accélération.
+// Avec windowS, on ne garde que les dernières secondes (fenêtre glissante) et le temps
+// est relatif à la dernière mesure. L'horloge du serveur sert de base de temps, car
+// millis() de l'ESP32 repart de zéro à chaque redémarrage.
+function decimate(samples: Sample[], windowS?: number): Point[] {
   if (samples.length === 0) return [];
-  const t0 = samples[0].tMs;
-  const stride = Math.ceil(samples.length / MAX_POINTS);
-  const points: Point[] = [];
-  for (let i = 0; i < samples.length; i += stride) {
-    let peak = samples[i];
-    for (let j = i; j < Math.min(i + stride, samples.length); j++) {
-      if (samples[j].accelG > peak.accelG) peak = samples[j];
+  let rows: { ms: number; s: Sample }[];
+  let t0: number;
+  if (windowS !== undefined) {
+    const tEnd = Date.parse(samples[samples.length - 1].serverTime);
+    rows = [];
+    for (let i = samples.length - 1; i >= 0; i--) {
+      const ms = Date.parse(samples[i].serverTime);
+      if (ms < tEnd - windowS * 1000 - 1000) break;
+      if (ms >= tEnd - windowS * 1000 && ms <= tEnd) rows.push({ ms, s: samples[i] });
     }
-    const s = samples[i];
+    rows.sort((a, b) => a.ms - b.ms);
+    t0 = tEnd;
+  } else {
+    rows = samples.map((s) => ({ ms: s.tMs, s }));
+    t0 = samples[0].tMs;
+  }
+  const stride = Math.max(1, Math.ceil(rows.length / MAX_POINTS));
+  const points: Point[] = [];
+  for (let i = 0; i < rows.length; i += stride) {
+    let peak = rows[i].s;
+    for (let j = i; j < Math.min(i + stride, rows.length); j++) {
+      if (rows[j].s.accelG > peak.accelG) peak = rows[j].s;
+    }
+    const s = rows[i].s;
     points.push({
-      t: (s.tMs - t0) / 1000,
+      t: (rows[i].ms - t0) / 1000,
       altitude: s.altitudeM,
       vspeed: s.vspeedMs,
       accel: peak.accelG,
@@ -54,8 +72,10 @@ function Chart({
   unit,
   title,
   reference,
+  domain,
 }: {
   data: Point[];
+  domain: [number | string, number | string];
   dataKey: keyof Point;
   color: string;
   unit: string;
@@ -78,7 +98,8 @@ function Chart({
         <XAxis
           dataKey="t"
           type="number"
-          domain={['dataMin', 'dataMax']}
+          domain={domain}
+          allowDataOverflow
           tickFormatter={(v) => `${Math.round(v)} s`}
           stroke={c['--muted']}
           fontSize={12}
@@ -103,9 +124,11 @@ function Chart({
   );
 }
 
-export function FlightCharts({ samples }: { samples: Sample[] }) {
+// windowS : affiche seulement les dernières secondes (suivi en direct)
+export function FlightCharts({ samples, windowS }: { samples: Sample[]; windowS?: number }) {
   const c = useThemeColors();
-  const data = useMemo(() => decimate(samples), [samples]);
+  const data = useMemo(() => decimate(samples, windowS), [samples, windowS]);
+  const domain: [number | string, number | string] = windowS !== undefined ? [-windowS, 0] : ['dataMin', 'dataMax'];
   const stats = useMemo(() => {
     let apogee: number | null = null;
     let vmax: number | null = null;
@@ -135,9 +158,9 @@ export function FlightCharts({ samples }: { samples: Sample[] }) {
         )}
       </div>
       <div className="charts">
-        <Chart data={data} dataKey="altitude" color={c['--series-1']} unit="m" title="Altitude" />
-        <Chart data={data} dataKey="accel" color={c['--series-2']} unit="g" title="Accélération" reference={30} />
-        <Chart data={data} dataKey="vspeed" color={c['--series-3']} unit="m/s" title="Vitesse verticale" />
+        <Chart data={data} domain={domain} dataKey="altitude" color={c['--series-1']} unit="m" title="Altitude" />
+        <Chart data={data} domain={domain} dataKey="accel" color={c['--series-2']} unit="g" title="Accélération" reference={30} />
+        <Chart data={data} domain={domain} dataKey="vspeed" color={c['--series-3']} unit="m/s" title="Vitesse verticale" />
       </div>
     </>
   );
