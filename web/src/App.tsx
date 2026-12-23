@@ -3,6 +3,7 @@ import { FlightCharts } from './components/FlightCharts';
 import { LaunchList } from './components/LaunchList';
 import { LaunchPanel } from './components/LaunchPanel';
 import { StatusBar } from './components/StatusBar';
+import { ThemeSwitch } from './components/ThemeSwitch';
 import { useLive } from './useLive';
 
 // Largeur de la fenêtre glissante des graphiques en direct
@@ -14,10 +15,16 @@ export function App() {
   return (
     <div className="page">
       <header className="header">
-        <h1>
-          ZAGA <span className="subtitle">fusée à eau</span>
-        </h1>
-        <StatusBar live={live} />
+        <div className="brand">
+          <img className="logo" src="/logo.png" alt="" />
+          <h1>
+            ZAGA <span className="subtitle">fusée à eau</span>
+          </h1>
+        </div>
+        <div className="status">
+          <StatusBar live={live} />
+          <ThemeSwitch />
+        </div>
       </header>
 
       <div className="controls">
