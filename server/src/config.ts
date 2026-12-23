@@ -10,19 +10,29 @@ const CONFIG_FILE = path.join(SERVER_ROOT, 'config.json');
 export const DEFAULT_CONFIG: AppConfig = { sendIntervalMs: 250, sampleHz: 50, rocketAxis: 'z' };
 const AXES: RocketAxis[] = ['x', '-x', 'y', '-y', 'z', '-z'];
 
-// Retourne une config valide, ou lève une erreur avec un message lisible
+// Erreur de validation : message lisible (français) + code stable que l'interface traduit
+export class ConfigError extends Error {
+  constructor(
+    message: string,
+    readonly code: string
+  ) {
+    super(message);
+  }
+}
+
+// Retourne une config valide, ou lève une ConfigError
 export function validateConfig(input: Partial<AppConfig>, base: AppConfig): AppConfig {
   const next = { ...base, ...input };
   const interval = Number(next.sendIntervalMs);
   const hz = Number(next.sampleHz);
   if (!Number.isInteger(interval) || interval < 50 || interval > 10000) {
-    throw new Error("L'intervalle d'envoi doit être un entier entre 50 et 10000 ms");
+    throw new ConfigError("L'intervalle d'envoi doit être un entier entre 50 et 10000 ms", 'invalid_send_interval');
   }
   if (!Number.isInteger(hz) || hz < 1 || hz > 100) {
-    throw new Error('La fréquence de mesure doit être un entier entre 1 et 100 Hz');
+    throw new ConfigError('La fréquence de mesure doit être un entier entre 1 et 100 Hz', 'invalid_sample_hz');
   }
   if (!AXES.includes(next.rocketAxis)) {
-    throw new Error(`L'axe de la fusée doit être l'un de ${AXES.join(', ')}`);
+    throw new ConfigError(`L'axe de la fusée doit être l'un de ${AXES.join(', ')}`, 'invalid_rocket_axis');
   }
   return { sendIntervalMs: interval, sampleHz: hz, rocketAxis: next.rocketAxis };
 }

@@ -118,6 +118,7 @@ The interface is in French; button and section names are given as they appear on
 - **En direct** (live): maxima (altitude, vertical speed, acceleration) and curves over a sliding window of the **last 30 seconds** (`LIVE_WINDOW_S` in `web/src/App.tsx`).
 - **Lancements enregistrés** (recorded launches): full curves, estimated trajectory and CSV download.
 - **Auto / Light / Dark theme**: for night launches, dark mode (midnight blue and gold, the logo's colors) keeps you from being dazzled. "Auto" follows the device setting; the choice is remembered in the browser.
+- **French / English**: the FR / EN switch next to the theme changes the interface language. By default it follows the browser language; the choice is remembered.
 
 ## Calculations
 

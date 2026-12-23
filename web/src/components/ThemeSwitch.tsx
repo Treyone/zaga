@@ -1,15 +1,17 @@
+import { useT } from '../i18n';
 import { useTheme, type ThemeChoice } from '../theme';
 
-const OPTIONS: { value: ThemeChoice; label: string }[] = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'light', label: 'Clair' },
-  { value: 'dark', label: 'Sombre' },
+const OPTIONS: { value: ThemeChoice; label: 'themeAuto' | 'themeLight' | 'themeDark' }[] = [
+  { value: 'auto', label: 'themeAuto' },
+  { value: 'light', label: 'themeLight' },
+  { value: 'dark', label: 'themeDark' },
 ];
 
 export function ThemeSwitch() {
+  const t = useT();
   const [choice, setChoice] = useTheme();
   return (
-    <div className="theme-switch" role="group" aria-label="Thème">
+    <div className="theme-switch" role="group" aria-label={t.theme}>
       {OPTIONS.map((o) => (
         <button
           key={o.value}
@@ -17,7 +19,7 @@ export function ThemeSwitch() {
           aria-pressed={choice === o.value}
           onClick={() => setChoice(o.value)}
         >
-          {o.label}
+          {t[o.label]}
         </button>
       ))}
     </div>

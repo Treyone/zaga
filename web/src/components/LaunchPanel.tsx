@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { errorText, useT } from '../i18n';
 import type { LaunchInfo } from '../types';
 
 export function LaunchPanel({ launch }: { launch: LaunchInfo | null }) {
   const [name, setName] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const t = useT();
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
@@ -13,7 +15,7 @@ export function LaunchPanel({ launch }: { launch: LaunchInfo | null }) {
       await action();
       setError(null);
     } catch (err) {
-      setError((err as Error).message);
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -32,40 +34,37 @@ export function LaunchPanel({ launch }: { launch: LaunchInfo | null }) {
   if (launch?.recording) {
     return (
       <div className="card form">
-        <h2>Lancement</h2>
+        <h2>{t.launch}</h2>
         <p className="muted small">
-          En cours : <strong>{launch.name}</strong> <span className="pill ok small">enregistrement</span>
+          {t.recordingNow} <strong>{launch.name}</strong> <span className="pill ok small">{t.recording}</span>
         </p>
         <p className="muted small">
-          {launch.sampleCount} mesures · {(launch.sizeBytes / 1024).toFixed(0)} Ko
+          {t.samples(launch.sampleCount)} · {t.sizeKb(Math.round(launch.sizeBytes / 1024))}
         </p>
         <p className="muted small">
-          Une fois la fusée récupérée, arrête le lancement : le fichier CSV est finalisé et apparaît dans la liste.
+          {t.stopHint}
         </p>
         <button type="button" className="primary" onClick={stop} disabled={busy}>
-          Arrêter le lancement
+          {t.stopLaunch}
         </button>
-        {error && <p className="error">{error}</p>}
+        {error !== null && <p className="error">{errorText(error, t)}</p>}
       </div>
     );
   }
 
   return (
     <form className="card form" onSubmit={start}>
-      <h2>Lancement</h2>
-      <p className="muted small">Aucun lancement en cours : les mesures s'affichent mais ne sont pas enregistrées.</p>
-      <p className="muted small">
-        Pose la fusée sur le pas de tir, attends 2 secondes sans bouger, puis déclare le lancement : la pression
-        actuelle devient l'altitude 0.
-      </p>
+      <h2>{t.launch}</h2>
+      <p className="muted small">{t.noLaunch}</p>
+      <p className="muted small">{t.startHint}</p>
       <label>
-        Nom (facultatif)
-        <input value={name} placeholder="ex. essai 1 bar 4" onChange={(e) => setName(e.target.value)} />
+        {t.nameOptional}
+        <input value={name} placeholder={t.namePlaceholder} onChange={(e) => setName(e.target.value)} />
       </label>
       <button type="submit" className="primary" disabled={busy}>
-        Nouveau lancement
+        {t.newLaunch}
       </button>
-      {error && <p className="error">{error}</p>}
+      {error !== null && <p className="error">{errorText(error, t)}</p>}
     </form>
   );
 }

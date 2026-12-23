@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api';
+import { errorText, useT } from '../i18n';
 import { useThemeColors } from '../theme';
 import type { Trajectory as TrajectoryData } from '../types';
 
 export function Trajectory({ launchId }: { launchId: string }) {
   const c = useThemeColors();
+  const t = useT();
   const [data, setData] = useState<TrajectoryData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     setData(null);
     setError(null);
-    api.trajectory(launchId).then(setData, (e: Error) => setError(e.message));
+    api.trajectory(launchId).then(setData, setError);
   }, [launchId]);
 
-  if (error) return <p className="muted">{error}</p>;
-  if (!data) return <p className="muted">Calcul…</p>;
+  if (error !== null) return <p className="muted">{errorText(error, t)}</p>;
+  if (!data) return <p className="muted">{t.computing}</p>;
 
   const distances = data.points.map((p) => p.distanceM);
   const maxAxis = Math.ceil(Math.max(data.apogeeM, ...distances, 1) / 5) * 5;
@@ -24,22 +26,23 @@ export function Trajectory({ launchId }: { launchId: string }) {
 
   return (
     <div className="chart">
-      <h3>Trajectoire estimée</h3>
+      <h3>{t.trajectory}</h3>
       <div className="stats">
         <div className="stat">
-          <span className="muted small">Apogée</span>
+          <span className="muted small">{t.apogee}</span>
           <span>
-            <strong>{data.apogeeM.toFixed(1)}</strong> m à {data.apogeeTimeS.toFixed(1)} s
+            <strong>{data.apogeeM.toFixed(1)}</strong> {t.apogeeAt(data.apogeeTimeS.toFixed(1))}
           </span>
         </div>
         <div className="stat">
-          <span className="muted small">Angle au départ</span>
+          <span className="muted small">{t.launchAngle}</span>
           <span>
-            <strong>{data.launchAngleDeg.toFixed(0)}</strong>° de la verticale
+            <strong>{data.launchAngleDeg.toFixed(0)}</strong>
+            {t.fromVertical}
           </span>
         </div>
         <div className="stat">
-          <span className="muted small">Distance à l'arrivée</span>
+          <span className="muted small">{t.landingDistance}</span>
           <span>
             <strong>{data.rangeM.toFixed(1)}</strong> m
           </span>
@@ -72,14 +75,13 @@ export function Trajectory({ launchId }: { launchId: string }) {
         />
         <Tooltip
           contentStyle={{ background: c['--surface'], border: `1px solid ${c['--grid']}`, color: c['--text'] }}
-          formatter={(v, name) => [`${Number(v).toFixed(1)} m`, name === 'altitudeM' ? 'Altitude' : 'Distance']}
-          labelFormatter={(v) => `Distance ${Number(v).toFixed(1)} m`}
+          formatter={(v, name) => [`${Number(v).toFixed(1)} m`, name === 'altitudeM' ? t.altitude : t.distance]}
+          labelFormatter={(v) => t.distanceAt(Number(v).toFixed(1))}
         />
         <Line dataKey="altitudeM" stroke={c['--series-1']} strokeWidth={2} dot={false} isAnimationActive={false} />
       </LineChart>
       <p className="muted small">
-        Estimation : altitude par le baromètre, direction par le gyroscope. La distance horizontale est approximative,
-        surtout pendant la descente sous parachute.
+        {t.trajectoryNote}
       </p>
     </div>
   );

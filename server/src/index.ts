@@ -30,7 +30,7 @@ app.put('/api/config', (req, res) => {
   try {
     config = validateConfig(req.body ?? {}, config);
   } catch (err) {
-    res.status(400).json({ error: (err as Error).message });
+    res.status(400).json({ error: (err as Error).message, code: (err as { code?: string }).code });
     return;
   }
   saveConfig(config);
@@ -54,7 +54,7 @@ app.post('/api/launches', (req, res) => {
 app.post('/api/launches/stop', (_req, res) => {
   const launch = launches.stop();
   if (!launch) {
-    res.status(409).json({ error: 'Aucun lancement en cours' });
+    res.status(409).json({ error: 'Aucun lancement en cours', code: 'no_active_launch' });
     return;
   }
   ui.broadcast({ type: 'launch', launch: launches.currentInfo() });
@@ -64,7 +64,7 @@ app.post('/api/launches/stop', (_req, res) => {
 app.get('/api/launches/:id/csv', (req, res) => {
   const file = launches.fileOf(req.params.id);
   if (!file) {
-    res.status(404).json({ error: 'Lancement introuvable' });
+    res.status(404).json({ error: 'Lancement introuvable', code: 'launch_not_found' });
     return;
   }
   res.download(file);
@@ -73,7 +73,7 @@ app.get('/api/launches/:id/csv', (req, res) => {
 app.get('/api/launches/:id/samples', (req, res) => {
   const samples = launches.read(req.params.id);
   if (!samples) {
-    res.status(404).json({ error: 'Lancement introuvable' });
+    res.status(404).json({ error: 'Lancement introuvable', code: 'launch_not_found' });
     return;
   }
   res.json(samples);
@@ -82,12 +82,12 @@ app.get('/api/launches/:id/samples', (req, res) => {
 app.get('/api/launches/:id/trajectory', (req, res) => {
   const samples = launches.read(req.params.id);
   if (!samples) {
-    res.status(404).json({ error: 'Lancement introuvable' });
+    res.status(404).json({ error: 'Lancement introuvable', code: 'launch_not_found' });
     return;
   }
   const trajectory = estimateTrajectory(samples, config.rocketAxis);
   if (!trajectory) {
-    res.status(422).json({ error: 'Aucun décollage détecté dans ce lancement' });
+    res.status(422).json({ error: 'Aucun décollage détecté dans ce lancement', code: 'no_liftoff' });
     return;
   }
   res.json(trajectory);

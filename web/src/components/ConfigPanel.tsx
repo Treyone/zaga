@@ -1,32 +1,35 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { errorText, useT } from '../i18n';
 import type { AppConfig, RocketAxis } from '../types';
 
 const AXES: RocketAxis[] = ['z', '-z', 'x', '-x', 'y', '-y'];
 
 export function ConfigPanel({ config }: { config: AppConfig | null }) {
   const [draft, setDraft] = useState<AppConfig | null>(config);
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const t = useT();
+  // ok = envoyé ; sinon l'erreur, traduite à l'affichage
+  const [message, setMessage] = useState<{ ok: true } | { error: unknown } | null>(null);
 
   useEffect(() => setDraft(config), [config]);
 
-  if (!draft) return <section className="card">Chargement…</section>;
+  if (!draft) return <section className="card">{t.loading}</section>;
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await api.saveConfig(draft);
-      setMessage({ text: 'Envoyé à la fusée', error: false });
+      setMessage({ ok: true });
     } catch (err) {
-      setMessage({ text: (err as Error).message, error: true });
+      setMessage({ error: err });
     }
   };
 
   return (
     <form className="card form" onSubmit={save}>
-      <h2>Réglages</h2>
+      <h2>{t.settings}</h2>
       <label>
-        Intervalle d'envoi (ms)
+        {t.sendInterval}
         <input
           type="number"
           min={50}
@@ -37,7 +40,7 @@ export function ConfigPanel({ config }: { config: AppConfig | null }) {
         />
       </label>
       <label>
-        Fréquence de mesure (Hz)
+        {t.sampleHz}
         <input
           type="number"
           min={1}
@@ -47,7 +50,7 @@ export function ConfigPanel({ config }: { config: AppConfig | null }) {
         />
       </label>
       <label>
-        Axe du capteur vers le nez
+        {t.rocketAxis}
         <select
           value={draft.rocketAxis}
           onChange={(e) => setDraft({ ...draft, rocketAxis: e.target.value as RocketAxis })}
@@ -57,8 +60,13 @@ export function ConfigPanel({ config }: { config: AppConfig | null }) {
           ))}
         </select>
       </label>
-      <button type="submit">Enregistrer</button>
-      {message && <p className={message.error ? 'error' : 'muted small'}>{message.text}</p>}
+      <button type="submit">{t.save}</button>
+      {message &&
+        ('ok' in message ? (
+          <p className="muted small">{t.sentToRocket}</p>
+        ) : (
+          <p className="error">{errorText(message.error, t)}</p>
+        ))}
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import { ApiError } from './i18n';
 import type { AppConfig, LaunchInfo, Sample, Trajectory } from './types';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -6,7 +7,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `Erreur ${res.status}`);
+  if (!res.ok) throw new ApiError(body.error ?? '', res.status, body.code);
   return body as T;
 }
 

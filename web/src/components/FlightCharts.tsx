@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { useT } from '../i18n';
 import { useThemeColors } from '../theme';
 import type { Sample } from '../types';
 
@@ -83,6 +84,7 @@ function Chart({
   reference?: number;
 }) {
   const c = useThemeColors();
+  const t = useT();
   return (
     <div className="chart">
       <h3>
@@ -115,7 +117,7 @@ function Chart({
             y={reference}
             stroke={c['--warn']}
             strokeDasharray="4 4"
-            label={{ value: 'saturation', fill: c['--warn'], fontSize: 11 }}
+            label={{ value: t.saturation, fill: c['--warn'], fontSize: 11 }}
           />
         )}
         <Line dataKey={dataKey} stroke={color} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
@@ -127,6 +129,7 @@ function Chart({
 // windowS : affiche seulement les dernières secondes (suivi en direct)
 export function FlightCharts({ samples, windowS }: { samples: Sample[]; windowS?: number }) {
   const c = useThemeColors();
+  const t = useT();
   const data = useMemo(() => decimate(samples, windowS), [samples, windowS]);
   const domain: [number | string, number | string] = windowS !== undefined ? [-windowS, 0] : ['dataMin', 'dataMax'];
   const stats = useMemo(() => {
@@ -144,23 +147,23 @@ export function FlightCharts({ samples, windowS }: { samples: Sample[]; windowS?
   }, [samples]);
 
   if (samples.length === 0) {
-    return <p className="muted">Aucune mesure pour l'instant. Connecte le PC au WiFi « ZAGA ».</p>;
+    return <p className="muted">{t.noSamples}</p>;
   }
 
   return (
     <>
       <div className="stats">
-        <Stat label="Altitude max" value={stats.apogee} unit="m" />
-        <Stat label="Vitesse verticale max" value={stats.vmax} unit="m/s" />
-        <Stat label="Accélération max" value={stats.amax} unit="g" />
+        <Stat label={t.maxAltitude} value={stats.apogee} unit="m" />
+        <Stat label={t.maxVspeed} value={stats.vmax} unit="m/s" />
+        <Stat label={t.maxAccel} value={stats.amax} unit="g" />
         {stats.saturated && (
-          <p className="warn small">L'accéléromètre a saturé (±30 g) : l'accélération réelle était plus forte.</p>
+          <p className="warn small">{t.saturatedWarn}</p>
         )}
       </div>
       <div className="charts">
-        <Chart data={data} domain={domain} dataKey="altitude" color={c['--series-1']} unit="m" title="Altitude" />
-        <Chart data={data} domain={domain} dataKey="accel" color={c['--series-2']} unit="g" title="Accélération" reference={30} />
-        <Chart data={data} domain={domain} dataKey="vspeed" color={c['--series-3']} unit="m/s" title="Vitesse verticale" />
+        <Chart data={data} domain={domain} dataKey="altitude" color={c['--series-1']} unit="m" title={t.altitude} />
+        <Chart data={data} domain={domain} dataKey="accel" color={c['--series-2']} unit="g" title={t.acceleration} reference={30} />
+        <Chart data={data} domain={domain} dataKey="vspeed" color={c['--series-3']} unit="m/s" title={t.vspeed} />
       </div>
     </>
   );

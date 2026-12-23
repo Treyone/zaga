@@ -1,6 +1,8 @@
+import { useT } from '../i18n';
 import type { LiveState } from '../useLive';
 
 export function StatusBar({ live }: { live: LiveState }) {
+  const t = useT();
   const { serverConnected, status, launch } = live;
   const rocketOk = serverConnected && status?.connected;
   const catchingUp = rocketOk && (status?.lagMs ?? 0) > 2000;
@@ -8,18 +10,17 @@ export function StatusBar({ live }: { live: LiveState }) {
   return (
     <div className="status">
       <span className={`pill ${serverConnected ? 'ok' : 'bad'}`}>
-        Serveur {serverConnected ? 'connecté' : 'déconnecté'}
+        {serverConnected ? t.serverConnected : t.serverDisconnected}
       </span>
       <span className={`pill ${rocketOk ? (catchingUp ? 'warn' : 'ok') : 'bad'}`}>
-        Fusée{' '}
         {rocketOk
           ? catchingUp
-            ? `rattrapage (${Math.round(status!.lagMs! / 1000)} s de retard)`
-            : 'connectée'
-          : 'hors ligne'}
+            ? t.rocketCatchingUp(Math.round(status!.lagMs! / 1000))
+            : t.rocketConnected
+          : t.rocketOffline}
       </span>
-      {launch && <span className="pill">{launch.sampleCount} mesures</span>}
-      {status?.firmware && <span className="muted small">firmware {status.firmware}</span>}
+      {launch && <span className="pill">{t.samples(launch.sampleCount)}</span>}
+      {status?.firmware && <span className="muted small">{t.firmware(status.firmware)}</span>}
     </div>
   );
 }
