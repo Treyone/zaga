@@ -16,7 +16,7 @@ Simplified volumes used to design the electronics bay and the mounting plate. **
 |---|---|---|---|
 | `esp32-s3-devkitc.stl` | ESP32-S3 HW678 / YD-ESP32-S3 (N16R8) | 56 × 28 + 6.4 of antenna, rows 25.4 apart, pins 8.5 below the board | 2 USB-C on one short side ("COM" for programming), module and antenna on the opposite side, headers soldered facing down |
 | `battery-shield.stl` | Wemos battery shield (micro-USB) | 34.2 × 25.6 × ~5.7, no headers | **charging** micro-USB must stay accessible, 2-pin JST-PH |
-| `bmp280-sen0372.stl` | BMP280 DFRobot SEN0372 | 18 × 11.5 × ~2, 6-pin header facing up | sensor port on top; header position to be checked |
+| `bmp280-sen0372.stl` | BMP280 DFRobot SEN0372 | 18 × 11.5 × ~2, 4-pin header facing up along a short side | sensor port on top; 2 Ø1.2 holes 7.5 mm apart along the other short side |
 | `icm20649-ada4464.stl` | Adafruit ICM-20649 (4464) | 25.7 × 17.8 × ~4.5, 8-pin header facing up | ±30 g accelerometer + gyroscope; mount **rigidly**. Mounting hole positions to be checked on the board |
 | `lipo-602060.stl` | LiPo 1S 3.7 V 510 mAh (Hackspark) | 60 × 20 × 6 | never compressed; wires on one short side |
 | `switch-ss12d00.stl` | SS12D00G3 slide switch (optional) | 8.5 × 3.6 × 3.5, 3 mm lever | cuts the battery's + lead |
@@ -45,7 +45,7 @@ The nose cone is **extended by 42 mm** (total height 114 mm): it is cut at z = 6
 | **Bulkhead** (`zaga-cloison.stl`) | Ø85.8 × 2 mm disc, slid in from the bottle end against the ledge then **glued**: it closes the bay on the parachute side. |
 | **Bay** | Ø86.4 mm, z 67.5 → 96.5 (29 mm high), between the bulkhead and the mounting plate. |
 | **Static ports** | 4 Ø1.2 holes at z = 73.5, at 60°, 120°, 240° and 300°, through the ring. The closed bay acts as a static chamber for the BMP280, sheltered from the relative wind, water and the parachute. |
-| **4 screw holes** | Ø3, radial, at z = 95.75, at 0°, 90°, 180° and 270°: the M3 screws go through the ring and into inserts set in 4 blocks on the mounting plate. |
+| **4 screw holes** | Ø3, radial, at z = 95.75, at 0°, 90°, 180° and 270°: the M3 screws go through the ring and into Ø3 holes in 4 blocks on the mounting plate. |
 | **"ZAGA" engraving** | 12 mm letters, 0.8 mm deep, at 90° and 270° (between the doors), at z = 44. A 1 mm inner reinforcement is added behind it, since the wall is only 1 mm thick. |
 
 The door openings, the nose cone's hinge, the platform and the skirt are **identical to the original**. `build.mjs` checks this on every build and stops with an error otherwise. It also checks that:
@@ -78,12 +78,12 @@ Printing: upright, V tip on the bed, outside of the door facing forward; brim, a
 
 ![Mounting plate](nosecone/preview/platine.png)
 
-Removable bottom of the bay, held by 4 radial M3 screws in 4 blocks (Ø4 × 6 brass heat-set inserts, installed with a soldering iron). Everything is connected with **Dupont connectors**, which need 18 mm at the end of each pin in use:
+Removable bottom of the bay, held by 4 radial M3 screws in 4 blocks (Ø3 × 6 holes). Everything is connected with **Dupont connectors**, which need 18 mm at the end of each pin in use:
 - the **ESP32-S3** is raised on 3 **pillars** 18.5 mm high: each is made of 2 vertical walls (1.1 mm on the LiPo side, 1.8 mm on the outside) separated by a 2.2 mm gap, running from the bottom of the plate to the top and open at both ends. The pins, soldered facing down, drop into this gap, and the wires run through it down to the plate; the pins in use (3V3 ×2, IO8, IO9, 5Vin and GND on the 3V3 side, the 2 GND on the USB side of the other row) stay free for the connectors. 2 cable ties pass through holes in the walls and clamp the board onto its pillars;
 - under the board, between the two rows of pins: the **LiPo**, lying flat, stuck with double-sided foam tape (never compressed);
-- next to the board, flat on 3 mm standoffs, header **facing up**: the **ICM-20649** (4 standoffs, screwed through its 2 holes on the side opposite the header: M2.5 × 6 self-tapping screws, Ø2.1 pilot holes; `z` axis along the rocket's axis) and the **BMP280** (2 standoffs + 2 bosses, screwed through its 2 Ø1 holes 7.5 mm apart, along the edge opposite the header (centers 1.7 mm from the edge): M1 × 4 self-tapping screws, Ø0.9 pilot holes; cover it with a piece of foam). The pilot holes do not go through the plate; check the hole positions with calipers (`IMU_SCREWS`, `BARO_SCREWS` in `nosecone/build.mjs`);
+- next to the board, flat on 3 mm standoffs, header **facing up**: the **ICM-20649** (4 standoffs, screwed through its 2 holes on the side opposite the header: M2.5 × 6 self-tapping screws, Ø2.1 pilot holes; `z` axis along the rocket's axis) and the **BMP280** (2 standoffs, header toward the center and wires bent toward the center, screwed through its 2 holes 7.5 mm apart, along the short side opposite the header (centers 1.7 mm from the edge): Ø1.2 pilot holes; cover it with a piece of foam). The pilot holes do not go through the plate; check the hole positions with calipers (`IMU_SCREWS`, `BARO_SCREWS` in `nosecone/build.mjs`);
 - on the other side, **upright** in a cradle: the battery **shield**, components facing the board, held by a cable tie;
-- the **switch**, upside down, sunk 1.5 mm into a pocket: its 3 mm lever goes through the plate, sticks out 2 mm and is operated from the bottle side.
+- the **switch**, upside down, sunk 1.5 mm into an opening the full size of its body that goes through the plate, held between 2 rails: its 3 mm lever sticks out 2 mm and is operated from the bottle side.
 
 To recharge or reprogram, take the nose cone off the bottle, unscrew the 4 screws and pull out the mounting plate: the shield's micro-USB and the board's USB-C ports are on the sides.
 
@@ -103,8 +103,7 @@ For the bay to remain a good static chamber, seal the cable-tie slots and the ga
 
 ### Assembly
 1. Slide the bulkhead in from the back of the nose cone up to the ledge and glue it all the way around (cyanoacrylate or epoxy): it must be airtight.
-2. Install the 4 M3 inserts in the mounting plate's blocks with a soldering iron.
-3. Wire and mount the electronics on the plate (see `hardware/wiring.md`), with the ICM-20649's `z` axis toward the nose: this is the interface's default setting (« Axe du capteur vers le nez », sensor axis toward the nose = `z`). If the board is flipped, choose `-z`.
-4. Slide the mounting plate into the ring from the back of the nose cone, components toward the nose, line up the inserts with the holes, then drive in the 4 M3 × 6 screws from the outside.
-5. Fit the doors: line up their knuckles with the nose cone's and thread a 1.75 mm filament through all 3 knuckles; glue its ends. Attach the parachute to the hooks.
-6. Water protection: conformal coating on the boards, without covering the BMP280's port.
+2. Wire and mount the electronics on the plate (see `hardware/wiring.md`), with the ICM-20649's `z` axis toward the nose: this is the interface's default setting (« Axe du capteur vers le nez », sensor axis toward the nose = `z`). If the board is flipped, choose `-z`.
+3. Slide the mounting plate into the ring from the back of the nose cone, components toward the nose, line up the blocks' holes with the ring's holes, then drive in the 4 M3 × 6 screws from the outside.
+4. Fit the doors: line up their knuckles with the nose cone's and thread a 1.75 mm filament through all 3 knuckles; glue its ends. Attach the parachute to the hooks.
+5. Water protection: conformal coating on the boards, without covering the BMP280's port.

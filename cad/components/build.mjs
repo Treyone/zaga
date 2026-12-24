@@ -87,6 +87,14 @@ function headerUp(x, y, count, pcb) {
   return parts;
 }
 
+// Même header, broches alignées selon y
+function headerUpY(x, y, count, pcb) {
+  const pitch = 2.54;
+  const parts = box(x - pitch / 2, y - pitch / 2, pcb, pitch, count * pitch, 2.5);
+  for (let i = 0; i < count; i++) parts.push(...box(x - 0.32, y + i * pitch - 0.32, -2.5, 0.64, 0.64, pcb + 11));
+  return parts;
+}
+
 // Fiche Dupont femelle (mesurée) : boîtier 2,54 × 2,54 × 14 mm enfilé sur la broche
 const DUPONT = { side: 2.54, length: 14, bend: 4 }; // + 4 mm pour couder le fil en sortie
 
@@ -125,11 +133,12 @@ const components = {
   ],
 
   // DFRobot BMP280 (SEN0372, Gotronic) : 18 × 11,5 mm, capteur 2 × 2,5 mm,
-  // header de 6 broches soudé broches vers le haut le long d'un grand côté (position à vérifier)
+  // header de 4 broches soudé broches vers le haut le long d'un petit côté (x = 1,3),
+  // 2 trous Ø1,2 le long de l'autre petit côté (x = 16,3), à 7,5 mm d'entraxe
   'bmp280-sen0372': [
     ...box(0, 0, 0, 18, 11.5, 1),
     ...box(9.5, 3.5, 1, 2.5, 2, 0.95), // capteur (orifice de pression au-dessus)
-    ...headerUp(2.65, 10.2, 6, 1),
+    ...headerUpY(1.3, 11.5 / 2 - 1.5 * 2.54, 4, 1),
   ],
 
   // Adafruit ICM-20649 (4464) : 25,7 × 17,8 mm, accéléromètre ±30 g + gyroscope,
