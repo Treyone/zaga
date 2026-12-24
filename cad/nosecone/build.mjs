@@ -395,8 +395,9 @@ const OWNER = { 's3-dupont': 's3', 'imu-dupont': 'imu', 'baro-dupont': 'baro' };
 
 const DOOR = { gap: 0.4, yHalf: 24, zTop: 9.05, zTip: 55.95 };
 const HINGE = { x: 37.94, z: 2.88, r: 2.25, hole: 0.95, yIn: 6, yOut: 12.5 }; // charnière de la coiffe : |y| ≤ 6
-const FIN = { h: 3, t: 1.6 }; // aileron : saillie radiale, épaisseur
-const HOOK = { y: 10, z: 38, reach: 5, tip: 3 }; // crochets : position, longueur, bec vers le nez
+const LIP = { over: 2, gap: 0.2, t: 1 }; // rebord extérieur : recouvrement, jeu sur la coiffe, épaisseur
+const FIN = { h: 3, t: 1.6 }; // aileron : saillie radiale (depuis la paroi), épaisseur
+const HOOK = { y: 10, z: 38, reach: 7, tip: 4.5, w: 4, t: 2 }; // crochets : position, longueur, bec vers le nez, largeur, épaisseur
 const Z_DOOR = DOOR.zTop + DOOR.gap; // bord haut de la coque de porte
 
 // Prisme (y, z) extrudé selon x, côté x > 0
@@ -424,6 +425,18 @@ const doorSkin = revolve([...along(Z_DOOR, 57, rInSrc), ...along(57, Z_DOOR, rOu
 // Dégagement au-dessus de l'ouverture : la porte reste à 0,4 mm de la coiffe
 const doorClear = revolve([[0, -1], ...along(-1, Z_DOOR, (z) => rOutSrc(z) + DOOR.gap), [0, Z_DOOR]]);
 
+// Rebord extérieur : la porte déborde de 2 mm sur les côtés et le V, à 0,2 mm de la coiffe, et ne peut
+// donc pas passer à l'intérieur. Pas de rebord en haut : la charnière y retient la porte (et un rabat
+// au-dessus de l'ouverture frotterait sur le cône en s'ouvrant).
+const lipYH = DOOR.yHalf + LIP.over;
+const lipTip = DOOR.zTip + LIP.over * Math.SQRT2;
+const lipR0 = (z) => rOutSrc(z) + LIP.gap;
+const lip = Manifold.union([
+  revolve([...along(Z_DOOR, 60, lipR0), ...along(60, Z_DOOR, (z) => lipR0(z) + LIP.t)]).intersect(prismX(outline(Z_DOOR, lipYH, lipTip))),
+  // liaison avec la coque, dans l'ouverture
+  revolve([...along(Z_DOOR, 57, (z) => rOutSrc(z) - 0.1), ...along(57, Z_DOOR, (z) => lipR0(z) + 0.1)]).intersect(doorPrism),
+]);
+
 // Charnières : 2 nœuds sur l'axe de la coiffe, reliés au rabat
 const yAxis = (y0, y1, r) => Manifold.cylinder(y1 - y0, r, r, 40).rotate([-90, 0, 0]).translate([HINGE.x, y0, HINGE.z]);
 const knuckles = Manifold.union(
@@ -437,16 +450,17 @@ const knuckles = Manifold.union(
 const pinHole = yAxis(-HINGE.yOut - 1, HINGE.yOut + 1, HINGE.hole);
 const hingeNotch = box(30, -HINGE.yIn - DOOR.gap, -1, 46, HINGE.yIn + DOOR.gap, 6.5); // place du nœud de la coiffe
 
-// Aileron en chevron le long des bords en V, en saillie de 3 mm
+// Aileron en chevron le long des bords en V du rebord, en saillie de 3 mm sur la paroi
 const finD = FIN.t * Math.SQRT2;
+const lipV = lipTip - lipYH;
 const fin = prismX([
-  [-doorYH, doorV],
-  [0, doorTip],
-  [doorYH, doorV],
-  [doorYH, doorV - finD],
-  [0, doorTip - finD],
-  [-doorYH, doorV - finD],
-]).intersect(revolve([...along(25, 57, (z) => rOutSrc(z) - 0.5), ...along(57, 25, (z) => rOutSrc(z) + FIN.h)]));
+  [-lipYH, lipV],
+  [0, lipTip],
+  [lipYH, lipV],
+  [lipYH, lipV - finD],
+  [0, lipTip - finD],
+  [-lipYH, lipV - finD],
+]).intersect(revolve([...along(25, 60, (z) => lipR0(z) + 0.1), ...along(60, 25, (z) => rOutSrc(z) + FIN.h)]));
 
 // Crochets intérieurs : tige radiale, bec tourné vers le nez, renfort côté arrière (imprimable pointe en bas)
 const hooks = Manifold.union(
@@ -454,15 +468,18 @@ const hooks = Manifold.union(
     const y = s * HOOK.y;
     const xw = Math.sqrt(rInSrc(HOOK.z) ** 2 - y ** 2);
     const x1 = xw - HOOK.reach;
+    const [ya, yb] = [y - HOOK.w / 2, y + HOOK.w / 2];
+    const [za, zb] = [HOOK.z - HOOK.t / 2, HOOK.z + HOOK.t / 2];
     return Manifold.union([
-      box(x1, y - 1.5, HOOK.z - 1.5, xw + 0.5, y + 1.5, HOOK.z + 1.5),
-      Manifold.hull([box(xw - 0.5, y - 1.5, HOOK.z - 1.5, xw + 0.5, y + 1.5, HOOK.z + 5), box(x1, y - 1.5, HOOK.z - 1.5, x1 + 1, y + 1.5, HOOK.z + 1.5)]),
-      box(x1, y - 1.5, HOOK.z - 1.5 - HOOK.tip, x1 + 1.5, y + 1.5, HOOK.z + 1.5),
+      box(x1, ya, za, xw + 0.5, yb, zb),
+      // renfort à 45° : imprimable sans support, pointe en bas
+      Manifold.hull([box(xw - 0.5, ya, za, xw + 0.5, yb, zb + HOOK.reach - 3), box(x1 + 1.5, ya, za, x1 + 2.5, yb, zb)]),
+      box(x1, ya, za - HOOK.tip, x1 + HOOK.t, yb, zb),
     ]);
   }),
 );
 
-const door = Manifold.union([doorSkin.intersect(doorPrism), knuckles, fin, hooks])
+const door = Manifold.union([doorSkin.intersect(doorPrism), lip, knuckles, fin, hooks])
   .subtract(hingeNotch)
   .subtract(pinHole);
 const doorPair = Manifold.union([door, door.rotate([0, 0, 180])]);
@@ -546,6 +563,11 @@ check(
 );
 checkEmpty(doorPair.intersect(coiffe), 'une porte fermée touche la coiffe');
 check(bounds(doorPair).max[2] < Z_CUT, 'les portes descendent dans la bague');
+// la porte poussée vers l'intérieur bute sur la coiffe par son rebord (sur les côtés et le V)
+{
+  const pushed = door.translate([-0.5, 0, 0]).intersect(original);
+  check(vol(pushed.intersect(slab(25, Z_CUT))) > 5, `la porte peut entrer dans la coiffe (${vol(pushed).toFixed(1)} mm³ d'appui)`);
+}
 const doorCover = (() => {
   const opening = revolve([...along(DOOR.zTop, 57, rInSrc), ...along(57, DOOR.zTop, rOutSrc)])
     .intersect(prismX(outline(DOOR.zTop, DOOR.yHalf, DOOR.zTip)))

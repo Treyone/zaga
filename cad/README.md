@@ -55,19 +55,20 @@ The door openings, the nose cone's hinge, the platform and the skirt are **ident
 - the bulkhead, the mounting plate and the components fit in the ring, with at least 0.5 mm of clearance and no collisions;
 - the Dupont connectors touch neither the mounting plate nor any other component;
 - the switch lever does not protrude into the skirt;
-- the closed doors do not touch the nose cone, cover the opening and open freely.
+- the closed doors do not touch the nose cone, cover the opening, cannot be pushed into it and open freely.
 
 ### Doors (`zaga-porte.stl`, print 2 copies)
 
 ![Door, inner side](nosecone/preview/porte.png)
 
-Generated from the nose cone: each door is the piece of wall that fills the pentagon-shaped opening (|y| ≤ 24 mm, top edge at z = 9, V tip at z = 56), with 0.4 mm of clearance.
+Generated from the nose cone: each door is the piece of wall that fills the pentagon-shaped opening (|y| ≤ 24 mm, top edge at z = 9, V tip at z = 56), with 0.4 mm of clearance. An outer lip makes the door larger than the opening, so it cannot be pushed into the nose cone.
 
 | Element | Details |
 |---|---|
 | **Hinge** | 2 Ø4.5 knuckles on either side of the nose cone's knuckle (|y| 6.4 → 12.5), joined to the door's top edge by 2 arms. Shared Ø1.9 mm pin: a piece of **1.75 mm filament**, held by a drop of glue at each end. |
-| **Fin** | 1.6 mm chevron along the V edges, protruding 3 mm. On the way up, the relative wind pushes it backward and holds the door shut; on the way down, the air catches it from below and opens the door. |
-| **Hooks** | 2 inner hooks at y = ±10, z = 38: 5 mm stem, 3 mm lip facing the nose. Pass a parachute loop under each lip, on the nose side of the stem: as it opens, the door pulls the parachute out. |
+| **Lip** | 1 mm thick, outside the wall, overlapping the nose cone by 2 mm along the sides and the V edges, 0.2 mm above its surface: the door rests on it when pushed in. There is no lip along the top edge: the hinge holds it there, and a lip above the opening would rub on the cone as the door opens. |
+| **Fin** | 1.6 mm chevron along the V edges of the lip, protruding 3 mm from the wall. On the way up, the relative wind pushes it backward and holds the door shut; on the way down, the air catches it from below and opens the door. |
+| **Hooks** | 2 inner hooks at y = ±10, z = 38, 4 mm wide: 7 mm stem, 2 mm thick, 4.5 mm lip facing the nose. Pass a parachute loop under each lip, on the nose side of the stem: as it opens, the door pulls the parachute out. |
 
 The door opens without touching the nose cone up to at least 150°. A flap resting on the cone above the opening is not possible: the pivot axis is so close to the platform that it would rub on the cone as soon as it opens.
 
